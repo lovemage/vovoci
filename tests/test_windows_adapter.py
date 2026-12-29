@@ -1,3 +1,5 @@
+import queue
+import time
 import unittest
 
 import platforms.windows as windows_mod
@@ -81,42 +83,37 @@ class WindowsAdapterTests(unittest.TestCase):
             windows_mod.pystray = orig_pystray
             windows_mod.threading.Thread = orig_thread
 
-    def test_right_side_hotkeys_ignore_the_left_key(self) -> None:
-        class FakeKeyboard:
-            def __init__(self):
-                self.handlers = []
-
-            def on_press_key(self, _key, handler, suppress=False):
-                self.handlers.append(handler)
-                return handler
-
-            on_release_key = on_press_key
-
-        def event(name, is_keypad=False):
-            return type("Event", (), {"name": name, "is_keypad": is_keypad})()
-
-        cases = [
-            ("right alt", event("right alt"), event("alt")),
-            ("right ctrl", event("right ctrl"), event("ctrl")),
-            ("left", event("left"), event("4", is_keypad=True)),
-        ]
-        orig_keyboard = windows_mod.keyboard
+    def test_hotkey_reports_each_press_and_release_of_its_own_key(self) -> None:
+        held = set()
+        calls = queue.Queue()
+        orig = windows_mod._is_key_down
+        windows_mod._is_key_down = lambda virtual_key: virtual_key in held
+        adapter = WindowsPlatformAdapter()
         try:
-            for hotkey, wanted, unwanted in cases:
-                with self.subTest(hotkey=hotkey):
-                    windows_mod.keyboard = FakeKeyboard()
-                    calls = []
-                    WindowsPlatformAdapter().register_hotkeys(
-                        hotkey, lambda _e: calls.append("press"), lambda _e: calls.append("release")
-                    )
-                    for handler in windows_mod.keyboard.handlers:
-                        handler(unwanted)
-                    self.assertEqual(calls, [])
-                    for handler in windows_mod.keyboard.handlers:
-                        handler(wanted)
-                    self.assertEqual(calls, ["press", "release"])
+            binding = adapter.register_hotkeys(
+                "right alt", lambda _e: calls.put("press"), lambda _e: calls.put("release")
+            )
+            self.assertTrue(adapter.hotkey_binding_alive(binding))
+            time.sleep(0.05)
+            for _ in range(2):
+                held.add(windows_mod._VIRTUAL_KEYS["right alt"])
+                self.assertEqual(calls.get(timeout=2), "press")
+                held.clear()
+                self.assertEqual(calls.get(timeout=2), "release")
+            held.add(windows_mod._VIRTUAL_KEYS["left alt"])
+            time.sleep(0.05)
+            self.assertTrue(calls.empty())
+            adapter.unregister_hotkeys(binding)
+            self.assertFalse(adapter.hotkey_binding_alive(binding))
+            binding.thread.join(2)
         finally:
-            windows_mod.keyboard = orig_keyboard
+            windows_mod._is_key_down = orig
+
+    def test_every_hotkey_option_has_a_virtual_key(self) -> None:
+        from app import HOTKEY_OPTIONS, TRANSLATE_HOTKEY_OPTIONS
+
+        for name in {*HOTKEY_OPTIONS.values(), *TRANSLATE_HOTKEY_OPTIONS.values()}:
+            self.assertIn(name, windows_mod._VIRTUAL_KEYS)
 
 
 if __name__ == "__main__":

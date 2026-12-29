@@ -3,26 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VOVOCI — Structured Voice Secretary for Vibecoding and Everyday Conversation</title>
-  <meta name="description" content="VOVOCI is a structured voice secretary for Windows, macOS, and Linux. Turn speech into clean, refined text for notes, social posts, and coding.">
-  <meta property="og:title" content="VOVOCI — Structured Voice Secretary for Vibecoding and Everyday Conversation">
-  <meta property="og:description" content="VOVOCI is a structured voice secretary for Windows, macOS, and Linux. Turn speech into clean, refined text for notes, social posts, and coding.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="hero_image.jpg">
-  <meta property="og:url" content="https://vovoci.com/">
+  <!-- seo:start -->
+  <title>VOVOCI — Free AI Voice Typing for Windows, macOS &amp; Linux</title>
+  <meta name="description" content="Free, open-source voice typing. Speak naturally and VOVOCI types clear, organised text in any app. Speech recognition runs on your computer with Whisper.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://vovoci.com/">
-  <link rel="alternate" hreflang="en" href="https://vovoci.com/?lang=en">
-  <link rel="alternate" hreflang="zh-TW" href="https://vovoci.com/?lang=zh-TW">
-  <link rel="alternate" hreflang="ko" href="https://vovoci.com/?lang=ko">
-  <link rel="alternate" hreflang="ja" href="https://vovoci.com/?lang=ja">
-  <link rel="alternate" hreflang="th" href="https://vovoci.com/?lang=th">
+  <link rel="alternate" hreflang="en" href="https://vovoci.com/">
+  <link rel="alternate" hreflang="zh-TW" href="https://vovoci.com/zh-TW/">
+  <link rel="alternate" hreflang="ko" href="https://vovoci.com/ko/">
+  <link rel="alternate" hreflang="ja" href="https://vovoci.com/ja/">
+  <link rel="alternate" hreflang="th" href="https://vovoci.com/th/">
   <link rel="alternate" hreflang="x-default" href="https://vovoci.com/">
-  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VOVOCI">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://vovoci.com/">
+  <meta property="og:title" content="VOVOCI — Free AI Voice Typing for Windows, macOS &amp; Linux">
+  <meta property="og:description" content="Free, open-source voice typing. Speak naturally and VOVOCI types clear, organised text in any app. Speech recognition runs on your computer with Whisper.">
+  <meta property="og:image" content="https://vovoci.com/og-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VOVOCI voice typing on the desktop: rambling speech becomes a clear message">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="VOVOCI — Free AI Voice Typing for Windows, macOS &amp; Linux">
+  <meta name="twitter:description" content="Free, open-source voice typing. Speak naturally and VOVOCI types clear, organised text in any app. Speech recognition runs on your computer with Whisper.">
+  <meta name="twitter:image" content="https://vovoci.com/og-en.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://vovoci.com/#org","name":"OceanAds","url":"https://oceanads.org/"},{"@type":"WebSite","@id":"https://vovoci.com/#site","name":"VOVOCI","url":"https://vovoci.com/","publisher":{"@id":"https://vovoci.com/#org"}},{"@type":"SoftwareApplication","name":"VOVOCI","url":"https://vovoci.com/","description":"Free, open-source voice typing. Speak naturally and VOVOCI types clear, organised text in any app. Speech recognition runs on your computer with Whisper.","inLanguage":"en","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11, macOS, Linux","softwareVersion":"0.1.11","image":"https://vovoci.com/og-en.jpg","screenshot":"https://vovoci.com/app-light-en.webp","downloadUrl":"https://github.com/lovemage/vovoci/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","sameAs":"https://github.com/lovemage/vovoci","isAccessibleForFree":true,"featureList":["Writes the way you would","Knows the names you use","See what it is doing","Finds problems before you do","Updates in one click","Smaller window, dark mode"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://vovoci.com/#org"}},{"@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Is VOVOCI free?","acceptedAnswer":{"@type":"Answer","text":"Completely. The app is open source under the Apache 2.0 license. No paid tiers, no feature gates, no usage limits on the app itself. LLM API costs depend on the provider you choose — but several offer generous free tiers."}},{"@type":"Question","name":"Do I need an internet connection?","acceptedAnswer":{"@type":"Answer","text":"For speech-to-text, no. Transcription runs locally. LLM refinement needs whatever your selected provider needs: internet for hosted APIs, or a running local server when using Local Model."}},{"@type":"Question","name":"What languages does it support?","acceptedAnswer":{"@type":"Answer","text":"Any language faster-whisper can transcribe — dozens including English, Chinese, Japanese, Spanish, French, German, Korean, and more. Set a primary and secondary language for mixed-language dictation."}},{"@type":"Question","name":"Do I need a GPU?","acceptedAnswer":{"@type":"Answer","text":"No, but it helps. faster-whisper runs on CPU fine, especially with smaller models. A CUDA-compatible GPU speeds up transcription if you're using larger models."}},{"@type":"Question","name":"Will the LLM API cost me money?","acceptedAnswer":{"@type":"Answer","text":"Depends on the provider. NVIDIA NIM offers free-tier endpoints, OpenRouter has low-cost pay-per-token options, Google Gemini has a free tier, and Local Model uses your own server. VOVOCI doesn't add any fees on top."}},{"@type":"Question","name":"Which desktop platforms are supported?","acceptedAnswer":{"@type":"Answer","text":"Windows, macOS, and Linux x86_64. Some Linux desktops need an input helper such as xdotool or wtype."}},{"@type":"Question","name":"Is my voice uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Your speech is turned into text on your own computer. Only that text is sent to the AI provider you choose, and with Local Model it goes to your own server instead."}}]}]}</script>
+  <!-- seo:end -->
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <link rel="sitemap" type="application/xml" href="/sitemap.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 
@@ -33,7 +46,7 @@
   <nav id="navbar">
     <div class="container nav-inner">
       <a href="#" class="nav-logo">
-        <img src="logo.png" alt="VOVOCI logo" width="32" height="32">
+        <img src="/logo.png" alt="VOVOCI logo" width="32" height="32">
         <span>VOVOCI</span>
       </a>
       <!-- Desktop nav links (6 items) -->
@@ -51,11 +64,11 @@
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 5l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <div class="lang-dropdown" role="menu">
-          <button class="lang-option" data-lang="en" role="menuitem">English</button>
-          <button class="lang-option" data-lang="zh-TW" role="menuitem">繁體中文</button>
-          <button class="lang-option" data-lang="ko" role="menuitem">한국어</button>
-          <button class="lang-option" data-lang="ja" role="menuitem">日本語</button>
-          <button class="lang-option" data-lang="th" role="menuitem">ไทย</button>
+          <a class="lang-option active" data-lang="en" lang="en" hreflang="en" href="/" role="menuitem">English</a>
+          <a class="lang-option" data-lang="zh-TW" lang="zh-TW" hreflang="zh-TW" href="/zh-TW/" role="menuitem">繁體中文</a>
+          <a class="lang-option" data-lang="ko" lang="ko" hreflang="ko" href="/ko/" role="menuitem">한국어</a>
+          <a class="lang-option" data-lang="ja" lang="ja" hreflang="ja" href="/ja/" role="menuitem">日本語</a>
+          <a class="lang-option" data-lang="th" lang="th" hreflang="th" href="/th/" role="menuitem">ไทย</a>
         </div>
       </div>
       <a href="https://github.com/lovemage/vovoci" class="nav-github" target="_blank" rel="noopener noreferrer">
@@ -84,11 +97,11 @@
         <span data-i18n="nav.github">GitHub</span>
       </a>
       <div class="nav-mobile-lang">
-        <button class="lang-option nav-mobile-lang-opt" data-lang="en">English</button>
-        <button class="lang-option nav-mobile-lang-opt" data-lang="zh-TW">繁體中文</button>
-        <button class="lang-option nav-mobile-lang-opt" data-lang="ko">한국어</button>
-        <button class="lang-option nav-mobile-lang-opt" data-lang="ja">日本語</button>
-        <button class="lang-option nav-mobile-lang-opt" data-lang="th">ไทย</button>
+        <a class="lang-option nav-mobile-lang-opt active" data-lang="en" lang="en" hreflang="en" href="/">English</a>
+        <a class="lang-option nav-mobile-lang-opt" data-lang="zh-TW" lang="zh-TW" hreflang="zh-TW" href="/zh-TW/">繁體中文</a>
+        <a class="lang-option nav-mobile-lang-opt" data-lang="ko" lang="ko" hreflang="ko" href="/ko/">한국어</a>
+        <a class="lang-option nav-mobile-lang-opt" data-lang="ja" lang="ja" hreflang="ja" href="/ja/">日本語</a>
+        <a class="lang-option nav-mobile-lang-opt" data-lang="th" lang="th" hreflang="th" href="/th/">ไทย</a>
       </div>
     </div>
   </nav>
@@ -117,33 +130,65 @@
 
     <!-- Hero image -->
     <div class="hero-banner">
-      <img src="hero_image.jpg" alt="VOVOCI — Talk to Your Computer, Get Clean Text Back" class="hero-banner-img" width="960" height="536">
+      <img src="/hero-en.webp" alt="VOVOCI voice typing on the desktop: rambling speech becomes a clear message" data-i18n-alt="alt.hero" class="hero-banner-img" width="1920" height="1024" fetchpriority="high">
     </div>
 
     <!-- Text below image -->
     <div class="container hero-content">
-      <h1 data-i18n-html="hero.title">Your Structured Secretary for<br>Vibecoding and Real Conversation.</h1>
-      <p class="hero-sub" data-i18n="hero.sub">VOVOCI is built for fast idea-to-text workflows: coding thoughts, daily notes, social media drafts, and everyday chat. Speak naturally, let VOVOCI structure your meaning, then send clean output to the app you're already using.</p>
-      <p class="hero-small" data-i18n="hero.small">One voice workflow. Many scenarios. Available for Windows, macOS, and Linux.</p>
+      <h1 data-i18n-html="hero.title">Say it messy.<br>Get it clean.</h1>
+      <p class="hero-sub" data-i18n="hero.sub">Free AI voice typing for your desktop. Hold a key, talk the way you think, and VOVOCI types clear, organised text into the app you are using.</p>
+      <p class="hero-small" data-i18n="hero.small">Open source. Speech recognition runs on your own computer. Windows, macOS, and Linux.</p>
       <div class="hero-buttons">
         <a href="https://github.com/lovemage/vovoci/releases/latest" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
-          <span data-i18n="hero.download">Download v0.1.10</span>
+          <span data-i18n="hero.download">Download free (v0.1.11)</span>
         </a>
         <a href="https://github.com/lovemage/vovoci" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
           <span data-i18n="hero.github">View on GitHub</span>
         </a>
       </div>
-      <p class="hero-version">Latest version: <strong>v0.1.10</strong></p>
+      <p class="hero-version">Latest version: <strong>v0.1.11</strong></p>
+    </div>
+  </section>
 
-      <div class="release-note-card" aria-label="VOVOCI 0.1.10 update">
-        <img src="floating-parrot.webp" alt="" class="release-note-parrot" width="120" height="120">
-        <span class="release-note-kicker" data-i18n="release.kicker">New in v0.1.10</span>
-        <h2 data-i18n="release.title">A talking parrot on your desktop.</h2>
-        <p data-i18n="release.body">Close the window and VOVOCI stays as a small round parrot. Click it to start or stop dictating, drag it anywhere, and right-click to hide it. An orange ring shows when it is listening.</p>
-        <p data-i18n="release.local">The translate hotkey now always translates, and models that must think run with minimal thinking: Gemini 3.8 Flash went from about 7 seconds to 2 in our test. On Windows, Left Alt no longer starts a Right Alt recording.</p>
+  <!-- What is new -->
+  <section id="whats-new" class="section fade-in">
+    <div class="container">
+      <span class="news-kicker" data-i18n="news.kicker">New in v0.1.11</span>
+      <h2 data-i18n="news.title">You talk. It tidies up. You keep working.</h2>
+      <p class="section-intro" data-i18n="news.intro">This update is about the small moments that slow you down: wondering if it heard you, fixing names by hand, and reading back a wall of text.</p>
+      <div class="news-grid">
+        <article class="news-item">
+          <h3 data-i18n="news.1t">Writes the way you would</h3>
+          <p data-i18n="news.1d">Ramble across three topics and get three short paragraphs, main point first. A single thought stays a sentence. Lists appear only when you really listed things.</p>
+        </article>
+        <article class="news-item">
+          <h3 data-i18n="news.2t">Knows the names you use</h3>
+          <p data-i18n="news.2d">Seedance, Claude Code, DeepSeek, Cloudflare, Neon: more than 90 product and tech names are built in, and common mishearings such as “cloud code” are corrected for you.</p>
+        </article>
+        <article class="news-item">
+          <h3 data-i18n="news.3t">See what it is doing</h3>
+          <p data-i18n="news.3d">The desktop parrot shows an orange ring while it listens and a turning green ring while it writes. Click to talk, double-click to open the window.</p>
+        </article>
+        <article class="news-item">
+          <h3 data-i18n="news.4t">Finds problems before you do</h3>
+          <p data-i18n="news.4d">No microphone, no speech model, no API key? VOVOCI checks at startup and every three hours, tells you at the top of the window, and one click takes you to the fix.</p>
+        </article>
+        <article class="news-item">
+          <h3 data-i18n="news.5t">Updates in one click</h3>
+          <p data-i18n="news.5d">A new version shows up as a banner. On Windows, click it: VOVOCI downloads the update, verifies it, and reopens. On macOS and Linux it opens the download page.</p>
+        </article>
+        <article class="news-item">
+          <h3 data-i18n="news.6t">Smaller window, dark mode</h3>
+          <p data-i18n="news.6d">The window takes 60% less screen space, and dark mode is one click away.</p>
+        </article>
       </div>
+      <div class="news-shots">
+        <img src="/parrot-states-en.webp" alt="VOVOCI parrot button: ready, listening with an orange ring, working with a green ring" data-i18n-alt="alt.states" loading="lazy" width="1350" height="450">
+        <img src="/app-alerts-en.webp" alt="VOVOCI alerts at the top of the window with one-click fixes" data-i18n-alt="alt.alerts" loading="lazy" width="1444" height="1060">
+      </div>
+      <p class="news-fix" data-i18n="news.fix">Also fixed: the recording hotkey on Windows no longer stops responding, and model search shows the full list again.</p>
     </div>
   </section>
 
@@ -180,7 +225,7 @@
 
       <!-- App Screenshot -->
       <div class="setup-screenshot">
-        <img src="clip1.png" alt="VOVOCI settings — OpenRouter provider with x-ai/grok-4.1-fast model and Custom Vocabulary panel" class="setup-screenshot-img" loading="lazy" width="1098" height="800">
+        <img src="/app-light-en.webp" alt="VOVOCI main window with provider, model, hotkey, and history" data-i18n-alt="alt.app" class="setup-screenshot-img" loading="lazy" width="1444" height="1060">
       </div>
 
       <!-- Daily Use Phase -->
@@ -190,7 +235,7 @@
       </div>
       <div class="daily-section">
         <div class="daily-image">
-          <img src="daily_use.jpg" alt="VOVOCI in action — voice input at your desktop" class="daily-img" loading="lazy" width="640" height="640">
+          <img src="/daily_use.jpg" alt="VOVOCI in action — voice input at your desktop" class="daily-img" loading="lazy" width="640" height="640">
         </div>
         <div class="daily-steps stagger-in">
           <div class="daily-step">
@@ -243,9 +288,7 @@
         <div class="nvidia-icon">
           <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M8.948 8.798v-1.43a6.7 6.7 0 0 1 .424-.018c3.922-.124 6.493 3.374 6.493 3.374s-2.774 3.851-5.75 3.851c-.398 0-.787-.062-1.158-.185v-4.346c1.528.185 1.837.857 2.747 2.385l2.04-1.714s-1.492-1.952-4-1.952a6.016 6.016 0 0 0-.796.035m0-4.735v2.138l.424-.027c5.45-.185 9.01 4.47 9.01 4.47s-4.08 4.964-8.33 4.964c-.37 0-.733-.035-1.095-.097v1.325c.3.035.61.062.91.062 3.957 0 6.82-2.023 9.593-4.408.459.371 2.34 1.263 2.73 1.652-2.633 2.208-8.772 3.984-12.253 3.984-.335 0-.653-.018-.971-.053v1.864H24V4.063zm0 10.326v1.131c-3.657-.654-4.673-4.46-4.673-4.46s1.758-1.944 4.673-2.262v1.237H8.94c-1.528-.186-2.73 1.245-2.73 1.245s.68 2.412 2.739 3.11M2.456 10.9s2.164-3.197 6.5-3.533V6.201C4.153 6.59 0 10.653 0 10.653s2.35 6.802 8.948 7.42v-1.237c-4.84-.6-6.492-5.936-6.492-5.936z"/></svg>
         </div>
-        <div class="nvidia-text" data-i18n-html="how.nvidiaCallout">
-          <strong>We recommend NVIDIA NIM for getting started.</strong> Their free API tier gives you access to capable models at no cost — no credit card needed.
-        </div>
+        <div class="nvidia-text" data-i18n-html="how.nvidiaCallout"><strong>We recommend NVIDIA NIM for getting started.</strong> Their free API tier gives you access to capable models at no cost — no credit card needed.</div>
       </div>
     </div>
   </section>
@@ -253,7 +296,7 @@
   <!-- Features -->
   <section id="features" class="section fade-in">
     <div class="container">
-      <h2 data-i18n="feat.title">Use Cases & Features</h2>
+      <h2 data-i18n="feat.title">Use Cases &amp; Features</h2>
       <div class="features-grid stagger-in">
         <div class="card">
           <div class="card-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
@@ -498,7 +541,7 @@ Export a vocabulary catalog as a Markdown table:
   <!-- Model Performance -->
   <section id="model-performance" class="section section--hero-like fade-in">
     <div class="container">
-      <h2 data-i18n="model.title">Model Performance (Speed & Latency Focus)</h2>
+      <h2 data-i18n="model.title">Model Performance (Speed &amp; Latency Focus)</h2>
       <p class="section-intro" data-i18n="model.intro">Prioritize lower first-token latency and faster token throughput for real-time voice structuring. Data below is based on provider benchmarks and public evaluations.</p>
 
       <div class="table-wrapper">
@@ -701,7 +744,19 @@ python -m venv .venv
           </button>
           <div class="faq-answer" id="faq-6">
             <div class="faq-answer-inner">
-              <p data-i18n="faq.a6">VOVOCI v0.1.10 publishes Windows, macOS, and Linux x86_64 packages. Some Linux desktops may require input helpers such as xdotool or wtype.</p>
+              <p data-i18n="faq.a6">Windows, macOS, and Linux x86_64. Some Linux desktops need an input helper such as xdotool or wtype.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-7">
+            <span data-i18n="faq.q7">Is my voice uploaded anywhere?</span>
+            <svg class="faq-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="faq-answer" id="faq-7">
+            <div class="faq-answer-inner">
+              <p data-i18n="faq.a7">No. Your speech is turned into text on your own computer. Only that text is sent to the AI provider you choose, and with Local Model it goes to your own server instead.</p>
             </div>
           </div>
         </div>
@@ -734,7 +789,7 @@ python -m venv .venv
     </div>
   </footer>
 
-  <script src="i18n.js"></script>
-  <script src="script.js"></script>
+  <script src="/lang.js"></script>
+  <script src="/script.js"></script>
 </body>
 </html>

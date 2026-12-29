@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- seo:start -->
+  <title>VOVOCI — 無料のAI音声入力ソフト（Windows・macOS・Linux）</title>
+  <meta name="description" content="無料・オープンソースのAI音声入力。自然に話すだけで、どのアプリにも整った文章を入力します。音声認識は Whisper を使い、自分のパソコン内で処理します。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://vovoci.com/ja/">
+  <link rel="alternate" hreflang="en" href="https://vovoci.com/">
+  <link rel="alternate" hreflang="zh-TW" href="https://vovoci.com/zh-TW/">
+  <link rel="alternate" hreflang="ko" href="https://vovoci.com/ko/">
+  <link rel="alternate" hreflang="ja" href="https://vovoci.com/ja/">
+  <link rel="alternate" hreflang="th" href="https://vovoci.com/th/">
+  <link rel="alternate" hreflang="x-default" href="https://vovoci.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VOVOCI">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:url" content="https://vovoci.com/ja/">
+  <meta property="og:title" content="VOVOCI — 無料のAI音声入力ソフト（Windows・macOS・Linux）">
+  <meta property="og:description" content="無料・オープンソースのAI音声入力。自然に話すだけで、どのアプリにも整った文章を入力します。音声認識は Whisper を使い、自分のパソコン内で処理します。">
+  <meta property="og:image" content="https://vovoci.com/og-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VOVOCI のデスクトップ音声入力：話し言葉を整った文章に">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="VOVOCI — 無料のAI音声入力ソフト（Windows・macOS・Linux）">
+  <meta name="twitter:description" content="無料・オープンソースのAI音声入力。自然に話すだけで、どのアプリにも整った文章を入力します。音声認識は Whisper を使い、自分のパソコン内で処理します。">
+  <meta name="twitter:image" content="https://vovoci.com/og-en.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://vovoci.com/#org","name":"OceanAds","url":"https://oceanads.org/"},{"@type":"WebSite","@id":"https://vovoci.com/#site","name":"VOVOCI","url":"https://vovoci.com/","publisher":{"@id":"https://vovoci.com/#org"}},{"@type":"SoftwareApplication","name":"VOVOCI","url":"https://vovoci.com/ja/","description":"無料・オープンソースのAI音声入力。自然に話すだけで、どのアプリにも整った文章を入力します。音声認識は Whisper を使い、自分のパソコン内で処理します。","inLanguage":"ja","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11, macOS, Linux","softwareVersion":"0.1.11","image":"https://vovoci.com/og-en.jpg","screenshot":"https://vovoci.com/app-light-en.webp","downloadUrl":"https://github.com/lovemage/vovoci/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","sameAs":"https://github.com/lovemage/vovoci","isAccessibleForFree":true,"featureList":["自分で書いたような文章に","よく使う名前を知っています","何をしているか一目で分かる","問題を先にお知らせ","ワンクリックで更新","小さなウィンドウとダークモード"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://vovoci.com/#org"}},{"@type":"FAQPage","inLanguage":"ja","mainEntity":[{"@type":"Question","name":"VOVOCIは無料ですか？","acceptedAnswer":{"@type":"Answer","text":"完全に無料です。アプリはApache 2.0ライセンスのオープンソースです。有料ティア、機能制限、アプリ自体の使用量制限はありません。LLM APIの費用は選択したプロバイダーによって異なりますが — 多くが寛大な無料ティアを提供しています。"}},{"@type":"Question","name":"インターネット接続が必要ですか？","acceptedAnswer":{"@type":"Answer","text":"音声テキスト変換には必要ありません。変換はローカルで実行されます。LLMによる洗練は選択したプロバイダー次第です。ホスト型APIにはインターネットが必要で、Local Model にはローカルサーバーの起動が必要です。"}},{"@type":"Question","name":"どの言語をサポートしていますか？","acceptedAnswer":{"@type":"Answer","text":"faster-whisperが文字起こしできる任意の言語 — 英語、中国語、日本語、スペイン語、フランス語、ドイツ語、韓国語など数十言語が含まれます。混合言語の口述のために、メインと補助の言語を設定できます。"}},{"@type":"Question","name":"GPUは必要ですか？","acceptedAnswer":{"@type":"Answer","text":"必要ありませんが、あると役立ちます。faster-whisperは特に小さいモデルの場合、CPUでも問題なく動作します。CUDA対応のGPUがあれば、大きいモデル使用時の変換速度が向上します。"}},{"@type":"Question","name":"LLM APIに費用はかかりますか？","acceptedAnswer":{"@type":"Answer","text":"プロバイダーによって異なります。NVIDIA NIMは無料ティアのエンドポイントを提供し、OpenRouterには低コストのトークン課金オプションがあり、Google Geminiには無料ティアがあります。Local Model は自分のサーバーを使います。VOVOCIは追加料金を一切請求しません。"}},{"@type":"Question","name":"どのデスクトッププラットフォームに対応しますか？","acceptedAnswer":{"@type":"Answer","text":"Windows、macOS、Linux x86_64 に対応しています。一部の Linux デスクトップでは xdotool や wtype などの入力補助ツールが必要です。"}},{"@type":"Question","name":"音声はアップロードされますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。音声は自分のパソコン内で文字に変換されます。選んだ AI プロバイダーに送られるのは変換後の文字だけで、Local Model の場合は自分のサーバーに送られます。"}}]}]}</script>
+  <!-- seo:end -->
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+  <!-- Skip to content (accessibility) -->
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <!-- Navbar -->
+  <nav id="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="nav-logo">
+        <img src="/logo.png" alt="VOVOCI logo" width="32" height="32">
+        <span>VOVOCI</span>
+      </a>
+      <!-- Desktop nav links (6 items) -->
+      <div class="nav-links">
+        <a href="#how-it-works" class="nav-link" data-i18n="nav.how">仕組み</a>
+        <a href="#features" class="nav-link" data-i18n="nav.features">機能</a>
+        <a href="#providers" class="nav-link" data-i18n="nav.providers">プロバイダー</a>
+        <a href="#real-world-cost" class="nav-link" data-i18n="nav.cost">コスト</a>
+        <a href="#quickstart" class="nav-link" data-i18n="nav.quickstart">クイックスタート</a>
+        <a href="#faq" class="nav-link" data-i18n="nav.faq">よくある質問</a>
+      </div>
+      <div class="lang-switcher">
+        <button class="lang-current" aria-label="Switch language" aria-expanded="false">
+          <span class="lang-current-label">日本語</span>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 5l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="lang-dropdown" role="menu">
+          <a class="lang-option" data-lang="en" lang="en" hreflang="en" href="/" role="menuitem">English</a>
+          <a class="lang-option" data-lang="zh-TW" lang="zh-TW" hreflang="zh-TW" href="/zh-TW/" role="menuitem">繁體中文</a>
+          <a class="lang-option" data-lang="ko" lang="ko" hreflang="ko" href="/ko/" role="menuitem">한국어</a>
+          <a class="lang-option active" data-lang="ja" lang="ja" hreflang="ja" href="/ja/" role="menuitem">日本語</a>
+          <a class="lang-option" data-lang="th" lang="th" hreflang="th" href="/th/" role="menuitem">ไทย</a>
+        </div>
+      </div>
+      <a href="https://github.com/lovemage/vovoci" class="nav-github" target="_blank" rel="noopener noreferrer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        <span data-i18n="nav.github">GitHub</span>
+      </a>
+      <!-- Hamburger button (mobile/tablet only) -->
+      <button class="nav-hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-mobile-menu">
+        <span class="hamburger-bar"></span>
+        <span class="hamburger-bar"></span>
+        <span class="hamburger-bar"></span>
+      </button>
+    </div>
+    <!-- Mobile menu panel -->
+    <div class="nav-mobile-menu" id="nav-mobile-menu" aria-hidden="true">
+      <a href="#how-it-works" class="nav-mobile-link" data-i18n="nav.how">仕組み</a>
+      <a href="#features" class="nav-mobile-link" data-i18n="nav.features">機能</a>
+      <a href="#providers" class="nav-mobile-link" data-i18n="nav.providers">プロバイダー</a>
+      <a href="#model-performance" class="nav-mobile-link" data-i18n="nav.model">モデル性能</a>
+      <a href="#real-world-cost" class="nav-mobile-link" data-i18n="nav.cost">コスト</a>
+      <a href="#translation-mode" class="nav-mobile-link" data-i18n="nav.translation">翻訳モード</a>
+      <a href="#quickstart" class="nav-mobile-link" data-i18n="nav.quickstart">クイックスタート</a>
+      <a href="#faq" class="nav-mobile-link" data-i18n="nav.faq">よくある質問</a>
+      <a href="https://github.com/lovemage/vovoci" class="nav-mobile-github" target="_blank" rel="noopener noreferrer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        <span data-i18n="nav.github">GitHub</span>
+      </a>
+      <div class="nav-mobile-lang">
+        <a class="lang-option nav-mobile-lang-opt" data-lang="en" lang="en" hreflang="en" href="/">English</a>
+        <a class="lang-option nav-mobile-lang-opt" data-lang="zh-TW" lang="zh-TW" hreflang="zh-TW" href="/zh-TW/">繁體中文</a>
+        <a class="lang-option nav-mobile-lang-opt" data-lang="ko" lang="ko" hreflang="ko" href="/ko/">한국어</a>
+        <a class="lang-option nav-mobile-lang-opt active" data-lang="ja" lang="ja" hreflang="ja" href="/ja/">日本語</a>
+        <a class="lang-option nav-mobile-lang-opt" data-lang="th" lang="th" hreflang="th" href="/th/">ไทย</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+
+  <!-- Hero -->
+  <section id="hero" aria-label="VOVOCI overview">
+    <!-- Animated SVG background -->
+    <svg class="hero-bg-svg" aria-hidden="true">
+      <defs>
+        <radialGradient id="glow1" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(31, 107, 99, 0.15)"/>
+          <stop offset="100%" stop-color="rgba(31, 107, 99, 0)"/>
+        </radialGradient>
+        <radialGradient id="glow2" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(200, 111, 74, 0.12)"/>
+          <stop offset="100%" stop-color="rgba(200, 111, 74, 0)"/>
+        </radialGradient>
+      </defs>
+      <!-- Floating orbs -->
+      <circle class="orb orb-1" cx="15%" cy="20%" r="120" fill="url(#glow1)"/>
+      <circle class="orb orb-2" cx="85%" cy="35%" r="90" fill="url(#glow2)"/>
+      <circle class="orb orb-3" cx="50%" cy="80%" r="150" fill="url(#glow1)"/>
+    </svg>
+
+    <!-- Hero image -->
+    <div class="hero-banner">
+      <img src="/hero-en.webp" alt="VOVOCI のデスクトップ音声入力：話し言葉を整った文章に" data-i18n-alt="alt.hero" class="hero-banner-img" width="1920" height="1024" fetchpriority="high">
+    </div>
+
+    <!-- Text below image -->
+    <div class="container hero-content">
+      <h1 data-i18n-html="hero.title">思いつくまま話すだけ。<br>整った文章に。</h1>
+      <p class="hero-sub" data-i18n="hero.sub">デスクトップ向けの無料AI音声入力ツール。キーを押しながら話すと、VOVOCI が整理した文章を使用中のアプリにそのまま入力します。</p>
+      <p class="hero-small" data-i18n="hero.small">オープンソース。音声認識は自分のパソコン内で処理。Windows、macOS、Linux に対応。</p>
+      <div class="hero-buttons">
+        <a href="https://github.com/lovemage/vovoci/releases/latest" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+          <span data-i18n="hero.download">無料ダウンロード v0.1.11</span>
+        </a>
+        <a href="https://github.com/lovemage/vovoci" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          <span data-i18n="hero.github">GitHubで見る</span>
+        </a>
+      </div>
+      <p class="hero-version">Latest version: <strong>v0.1.11</strong></p>
+    </div>
+  </section>
+
+  <!-- What is new -->
+  <section id="whats-new" class="section fade-in">
+    <div class="container">
+      <span class="news-kicker" data-i18n="news.kicker">v0.1.11 の新機能</span>
+      <h2 data-i18n="news.title">話すのはあなた。整えるのは VOVOCI。</h2>
+      <p class="section-intro" data-i18n="news.intro">今回の更新では、作業を止めていた小さな不便をなくしました。聞こえているか分からない、固有名詞を手で直す、段落のない長文が出てくる、といった場面です。</p>
+      <div class="news-grid">
+        <article class="news-item">
+          <h3 data-i18n="news.1t">自分で書いたような文章に</h3>
+          <p data-i18n="news.1d">三つの話題を続けて話しても、要点から始まる短い三段落に整えます。一つの考えは一文のまま。箇条書きは、実際に項目を挙げたときだけです。</p>
+        </article>
+        <article class="news-item">
+          <h3 data-i18n="news.2t">よく使う名前を知っています</h3>
+          <p data-i18n="news.2d">Seedance、Claude Code、DeepSeek、Cloudflare、Neon など 90 以上の製品名・技術名を内蔵。「cloud code」のような聞き間違いも自動で直します。</p>
+        </article>
+        <article class="news-item">
+          <h3 data-i18n="news.3t">何をしているか一目で分かる</h3>
+          <p data-i18n="news.3d">デスクトップのオウムは、聞き取り中はオレンジ、文章の整理中は回転する緑の輪で知らせます。クリックで話し始め、ダブルクリックでウィンドウを開きます。</p>
+        </article>
+        <article class="news-item">
+          <h3 data-i18n="news.4t">問題を先にお知らせ</h3>
+          <p data-i18n="news.4d">マイク、音声モデル、API Key が足りないときは、起動時と3時間ごとの自動チェックでウィンドウ上部に表示。クリックするだけで対処できます。</p>
+        </article>
+        <article class="news-item">
+          <h3 data-i18n="news.5t">ワンクリックで更新</h3>
+          <p data-i18n="news.5d">新しいバージョンはバナーでお知らせ。Windows ではクリックするとダウンロード、検証、再起動まで自動で行います。macOS と Linux ではダウンロードページを開きます。</p>
+        </article>
+        <article class="news-item">
+          <h3 data-i18n="news.6t">小さなウィンドウとダークモード</h3>
+          <p data-i18n="news.6d">ウィンドウの占有面積を60%削減。ダークモードもワンクリックです。</p>
+        </article>
+      </div>
+      <div class="news-shots">
+        <img src="/parrot-states-en.webp" alt="VOVOCI のオウムボタン：待機、聞き取り中、処理中" data-i18n-alt="alt.states" loading="lazy" width="1350" height="450">
+        <img src="/app-alerts-en.webp" alt="VOVOCI のウィンドウ上部に表示されるお知らせ" data-i18n-alt="alt.alerts" loading="lazy" width="1444" height="1060">
+      </div>
+      <p class="news-fix" data-i18n="news.fix">その他の修正：Windows の録音ホットキーが反応しなくなる問題と、モデル検索の一覧が表示されない問題を解決しました。</p>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how-it-works" class="section fade-in">
+    <div class="container">
+      <h2 data-i18n="how.title">仕組み</h2>
+      <p class="section-intro" data-i18n="how.intro">VOVOCIは構造化された音声ワークフローです：一度設定すれば、バイブコーディング、会話、メモ、コンテンツ制作のためのクリーンなテキストをすぐに使えます。</p>
+
+      <!-- Setup Phase -->
+      <div class="phase-label">
+        <span class="phase-tag" data-i18n="how.phase1">フェーズ1</span>
+        <span class="phase-name" data-i18n="how.phase1Name">初回セットアップ</span>
+      </div>
+      <div class="setup-flow">
+        <div class="setup-step">
+          <div class="setup-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <h3 data-i18n="how.installTitle">VOVOCIをインストール</h3>
+          <p data-i18n="how.installDesc">アプリをダウンロードして実行するだけです。アカウント不要、フォーム入力なし、テレメトリーなし。</p>
+        </div>
+        <div class="setup-arrow" aria-hidden="true">
+          <svg width="40" height="16" viewBox="0 0 40 16"><path d="M0 8h36M30 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="setup-step">
+          <div class="setup-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <h3 data-i18n="how.connectTitle">LLMを接続</h3>
+          <p data-i18n="how.connectDesc">対応プロバイダーを選択してAPIキーを入力してください。ローカルで OpenAI-compatible サーバーを動かしている場合は Local Model を使えます。</p>
+        </div>
+      </div>
+
+      <!-- App Screenshot -->
+      <div class="setup-screenshot">
+        <img src="/app-light-en.webp" alt="VOVOCI のメインウィンドウ" data-i18n-alt="alt.app" class="setup-screenshot-img" loading="lazy" width="1444" height="1060">
+      </div>
+
+      <!-- Daily Use Phase -->
+      <div class="phase-label">
+        <span class="phase-tag phase-tag--active" data-i18n="how.phase2">フェーズ2</span>
+        <span class="phase-name" data-i18n="how.phase2Name">日常利用</span>
+      </div>
+      <div class="daily-section">
+        <div class="daily-image">
+          <img src="/daily_use.jpg" alt="VOVOCI in action — voice input at your desktop" class="daily-img" loading="lazy" width="640" height="640">
+        </div>
+        <div class="daily-steps stagger-in">
+          <div class="daily-step">
+            <div class="daily-step-num">1</div>
+            <div class="daily-step-body">
+              <h3 data-i18n="how.speakTitle">話す</h3>
+              <p data-i18n="how.speakDesc">ホットキーを押しながら自然に話してください — コーディングの構想、個人メモ、SNSコンテンツのアイデア、または日常会話。</p>
+            </div>
+          </div>
+          <div class="daily-step">
+            <div class="daily-step-num">2</div>
+            <div class="daily-step-body">
+              <h3 data-i18n="how.transcribeTitle">文字起こし</h3>
+              <p data-i18n="how.transcribeDesc">faster-whisperがローカルマシンで音声をテキストに変換します。データは一切外部に送信されません。</p>
+            </div>
+          </div>
+          <div class="daily-step">
+            <div class="daily-step-num">3</div>
+            <div class="daily-step-body">
+              <h3 data-i18n="how.refineTitle">洗練</h3>
+              <p data-i18n="how.refineDesc">LLMが文法を修正し、表現を滑らかにしながら、あなたの元の意図を保持します。</p>
+            </div>
+          </div>
+          <div class="daily-step">
+            <div class="daily-step-num">4</div>
+            <div class="daily-step-body">
+              <h3 data-i18n="how.outputTitle">出力</h3>
+              <p data-i18n="how.outputDesc">整えられたテキストがアクティブなアプリに表示され、デスクトップの作業ですぐに使えます。</p>
+              <div class="output-apps">
+                <div class="app-icon" title="VS Code">
+                  <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zm-5.146 14.861L10.826 12l7.178-5.448v10.896z"/></svg>
+                  <span>VS Code</span>
+                </div>
+                <div class="app-icon" title="Notion">
+                  <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"/></svg>
+                  <span>Notion</span>
+                </div>
+                <div class="app-icon" title="Obsidian">
+                  <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M19.355 18.538a68.967 68.959 0 0 0 1.858-2.954.81.81 0 0 0-.062-.9c-.516-.685-1.504-2.075-2.042-3.362-.553-1.321-.636-3.375-.64-4.377a1.707 1.707 0 0 0-.358-1.05l-3.198-4.064a3.744 3.744 0 0 1-.076.543c-.106.503-.307 1.004-.536 1.5-.134.29-.29.6-.446.914l-.31.626c-.516 1.068-.997 2.227-1.132 3.59-.124 1.26.046 2.73.815 4.481.128.011.257.025.386.044a6.363 6.363 0 0 1 3.326 1.505c.916.79 1.744 1.922 2.415 3.5zM8.199 22.569c.073.012.146.02.22.02.78.024 2.095.092 3.16.29.87.16 2.593.64 4.01 1.055 1.083.316 2.198-.548 2.355-1.664.114-.814.33-1.735.725-2.58l-.01.005c-.67-1.87-1.522-3.078-2.416-3.849a5.295 5.295 0 0 0-2.778-1.257c-1.54-.216-2.952.19-3.84.45.532 2.218.368 4.829-1.425 7.531zM5.533 9.938c-.023.1-.056.197-.098.29L2.82 16.059a1.602 1.602 0 0 0 .313 1.772l4.116 4.24c2.103-3.101 1.796-6.02.836-8.3-.728-1.73-1.832-3.081-2.55-3.831zM9.32 14.01c.615-.183 1.606-.465 2.745-.534-.683-1.725-.848-3.233-.716-4.577.154-1.552.7-2.847 1.235-3.95.113-.235.223-.454.328-.664.149-.297.288-.577.419-.86.217-.47.379-.885.46-1.27.08-.38.08-.72-.014-1.043-.095-.325-.297-.675-.68-1.06a1.6 1.6 0 0 0-1.475.36l-4.95 4.452a1.602 1.602 0 0 0-.513.952l-.427 2.83c.672.59 2.328 2.316 3.335 4.711.09.21.175.43.253.653z"/></svg>
+                  <span>Obsidian</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NVIDIA Callout -->
+      <div class="nvidia-callout">
+        <div class="nvidia-icon">
+          <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M8.948 8.798v-1.43a6.7 6.7 0 0 1 .424-.018c3.922-.124 6.493 3.374 6.493 3.374s-2.774 3.851-5.75 3.851c-.398 0-.787-.062-1.158-.185v-4.346c1.528.185 1.837.857 2.747 2.385l2.04-1.714s-1.492-1.952-4-1.952a6.016 6.016 0 0 0-.796.035m0-4.735v2.138l.424-.027c5.45-.185 9.01 4.47 9.01 4.47s-4.08 4.964-8.33 4.964c-.37 0-.733-.035-1.095-.097v1.325c.3.035.61.062.91.062 3.957 0 6.82-2.023 9.593-4.408.459.371 2.34 1.263 2.73 1.652-2.633 2.208-8.772 3.984-12.253 3.984-.335 0-.653-.018-.971-.053v1.864H24V4.063zm0 10.326v1.131c-3.657-.654-4.673-4.46-4.673-4.46s1.758-1.944 4.673-2.262v1.237H8.94c-1.528-.186-2.73 1.245-2.73 1.245s.68 2.412 2.739 3.11M2.456 10.9s2.164-3.197 6.5-3.533V6.201C4.153 6.59 0 10.653 0 10.653s2.35 6.802 8.948 7.42v-1.237c-4.84-.6-6.492-5.936-6.492-5.936z"/></svg>
+        </div>
+        <div class="nvidia-text" data-i18n-html="how.nvidiaCallout"><strong>はじめにNVIDIA NIMをお勧めします。</strong>無料のAPIティアで、クレジットカード不要で高性能なモデルにアクセスできます。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="section fade-in">
+    <div class="container">
+      <h2 data-i18n="feat.title">ユースケースと機能</h2>
+      <div class="features-grid stagger-in">
+        <div class="card">
+          <div class="card-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+          <h3 data-i18n="feat.vibecodeTitle">バイブコーディングのために設計</h3>
+          <p data-i18n="feat.vibecodeDesc">実装アイデア、アーキテクチャメモ、クイックTODOロジックを音声でキャプチャし、構造化されたテキストをコーディングワークフローに直接投入できます。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+          <h3 data-i18n="feat.notesTitle">音声メモ</h3>
+          <p data-i18n="feat.notesDesc">断片的な発話を、計画立案、日記、会議、日常的な思考記録のためのクリーンなメモに変換します。集中力を途切れさせることなく。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+          <h3 data-i18n="feat.socialTitle">SNS投稿の下書き</h3>
+          <p data-i18n="feat.socialDesc">投稿やキャプションのラフなアイデアを話すだけで、すぐに確認して投稿できる構造化された下書きが得られます。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <h3 data-i18n="feat.chatTitle">日常会話</h3>
+          <p data-i18n="feat.chatDesc">VOVOCIを日常コミュニケーションの言語構造化秘書として活用しましょう：より明確な返信、より整ったメッセージ、より速い作文。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+          <h3 data-i18n="feat.windowsTitle">Windows、macOS、Linux 対応</h3>
+          <p data-i18n="feat.windowsDesc">3つのデスクトップ向けネイティブパッケージと、各プラットフォーム用のホットキー、トレイ、出力処理を提供します。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div>
+          <h3 data-i18n="feat.sttTitle">ローカルSTT + お好みのLLM</h3>
+          <p data-i18n="feat.sttDesc">faster-whisperでローカルの音声変換を行い、最終的な意味構造化には好みのLLMプロバイダーを選択してください。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+          <h3 data-i18n="feat.vocabTitle">カスタム語彙</h3>
+          <p data-i18n="feat.vocabDesc">コーディング、会話、コンテンツ制作を通じて、技術用語、製品名、好みの表現の一貫性を保ちます。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Real-World Cost -->
+  <section id="real-world-cost" class="section fade-in">
+    <div class="container">
+      <h2 data-i18n="cost.title">実際のコストはどのくらいですか？</h2>
+      <p class="section-intro" data-i18n="cost.intro">音声テキスト変換ツールは月額サブスクリプションを請求します。VOVOCIは無料 — 実際に使用したLLM APIトークンの費用のみ支払います。OpenRouterを使った日常的な大量利用の例です。</p>
+
+      <div class="cost-layout">
+        <!-- Animated Chart -->
+        <div class="cost-chart-wrap">
+          <div class="cost-chart" aria-label="Chart: Monthly cost by model speed. Grok 4.1 Fast delivers the fastest speed at $3.80 per month.">
+            <svg class="cost-svg" viewBox="0 0 480 320" preserveAspectRatio="xMidYMid meet">
+              <!-- Grid lines -->
+              <line class="chart-grid" x1="60" y1="40" x2="60" y2="260"/>
+              <line class="chart-grid" x1="60" y1="260" x2="460" y2="260"/>
+              <line class="chart-grid-h" x1="60" y1="205" x2="460" y2="205"/>
+              <line class="chart-grid-h" x1="60" y1="150" x2="460" y2="150"/>
+              <line class="chart-grid-h" x1="60" y1="95" x2="460" y2="95"/>
+              <line class="chart-grid-h" x1="60" y1="40" x2="460" y2="40"/>
+
+              <!-- Y-axis labels (Cost) -->
+              <text class="chart-axis-label" x="52" y="264" text-anchor="end">$0</text>
+              <text class="chart-axis-label" x="52" y="209" text-anchor="end">$3</text>
+              <text class="chart-axis-label" x="52" y="154" text-anchor="end">$6</text>
+              <text class="chart-axis-label" x="52" y="99" text-anchor="end">$9</text>
+              <text class="chart-axis-label" x="52" y="44" text-anchor="end">$12</text>
+
+              <!-- Y-axis title -->
+              <text class="chart-title-label" x="16" y="150" text-anchor="middle" transform="rotate(-90 16 150)" data-i18n="cost.chartYTitle">月額コスト（USD）</text>
+
+              <!-- X-axis title -->
+              <text class="chart-title-label" x="260" y="305" text-anchor="middle" data-i18n="cost.chartXTitle">速度（ms / トークン）— 低いほど高速</text>
+
+              <!-- Bars with animation targets -->
+              <!-- mistral-small-24b: ~$10.20/mo, ~16ms -->
+              <rect class="chart-bar bar-1" x="90" y="260" width="52" height="0" rx="4" data-target-y="73" data-target-h="187"/>
+              <text class="chart-bar-label bar-label-1" x="116" y="68" text-anchor="middle" opacity="0">$10.20</text>
+              <text class="chart-x-label" x="116" y="278" text-anchor="middle">Mistral 24B</text>
+
+              <!-- nemotron-nano-9b: ~$6.80/mo, ~9ms -->
+              <rect class="chart-bar bar-2" x="170" y="260" width="52" height="0" rx="4" data-target-y="135" data-target-h="125"/>
+              <text class="chart-bar-label bar-label-2" x="196" y="130" text-anchor="middle" opacity="0">$6.80</text>
+              <text class="chart-x-label" x="196" y="278" text-anchor="middle">Nemotron 9B</text>
+
+              <!-- gpt-oss-20b: ~$7.50/mo, ~10ms -->
+              <rect class="chart-bar bar-3" x="250" y="260" width="52" height="0" rx="4" data-target-y="122" data-target-h="138"/>
+              <text class="chart-bar-label bar-label-3" x="276" y="117" text-anchor="middle" opacity="0">$7.50</text>
+              <text class="chart-x-label" x="276" y="278" text-anchor="middle">GPT-oss 20B</text>
+
+              <!-- gemini-2.5-flash: ~$4.50/mo, ~6ms -->
+              <rect class="chart-bar bar-4" x="330" y="260" width="52" height="0" rx="4" data-target-y="177" data-target-h="83"/>
+              <text class="chart-bar-label bar-label-4" x="356" y="172" text-anchor="middle" opacity="0">$4.50</text>
+              <text class="chart-x-label" x="356" y="278" text-anchor="middle">Gemini Flash</text>
+
+              <!-- grok-4.1-fast: ~$3.80/mo, ~5ms — HIGHLIGHT -->
+              <rect class="chart-bar chart-bar--highlight bar-5" x="410" y="260" width="52" height="0" rx="4" data-target-y="190" data-target-h="70"/>
+              <text class="chart-bar-label chart-bar-label--highlight bar-label-5" x="436" y="185" text-anchor="middle" opacity="0">$3.80</text>
+              <text class="chart-x-label chart-x-label--highlight" x="436" y="278" text-anchor="middle">Grok 4.1 Fast</text>
+
+              <!-- $3 reference line -->
+              <line class="chart-ref-line" x1="60" y1="205" x2="460" y2="205" opacity="0"/>
+              <text class="chart-ref-text" x="462" y="202" opacity="0" data-i18n="cost.chartRef">← $3/月</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Copy -->
+        <div class="cost-copy">
+          <div class="cost-example-card">
+            <div class="cost-example-header">
+              <span class="cost-model-tag" data-i18n="cost.modelTag">x-ai/grok-4.1-fast via OpenRouter</span>
+            </div>
+            <div class="cost-headline">
+              <span class="cost-price">$3.80</span>
+              <span class="cost-period" data-i18n="cost.period">/ 月</span>
+            </div>
+            <p class="cost-desc" data-i18n="cost.desc">1日~60回の音声洗練、毎日、丸1ヶ月を基準とします。約1,800回のAPI呼び出し — 終日継続的に口述するパワーユーザーに十分な量です。</p>
+            <ul class="cost-breakdown">
+              <li>
+                <span class="cost-breakdown-label" data-i18n="cost.labelTokens">1回あたり平均トークン数</span>
+                <span class="cost-breakdown-value" data-i18n="cost.valueTokens">~280（入力 + 出力）</span>
+              </li>
+              <li>
+                <span class="cost-breakdown-label" data-i18n="cost.labelMonthly">月間トークン数</span>
+                <span class="cost-breakdown-value" data-i18n="cost.valueMonthly">~504,000</span>
+              </li>
+              <li>
+                <span class="cost-breakdown-label" data-i18n="cost.labelLatency">初回トークンレイテンシー</span>
+                <span class="cost-breakdown-value" data-i18n="cost.valueLatency">~200–500 ms</span>
+              </li>
+              <li>
+                <span class="cost-breakdown-label" data-i18n="cost.labelLicense">VOVOCIライセンス</span>
+                <span class="cost-breakdown-value" data-i18n="cost.valueLicense">永久無料</span>
+              </li>
+            </ul>
+          </div>
+          <p class="cost-note" data-i18n="cost.note">価格はOpenRouterが公表するトークン単価に基づいています。実際のコストはプロンプトの長さと出力の複雑さによって異なります。VOVOCIからのマークアップはありません。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Term Scanner -->
+  <section id="term-scanner" class="section section--surface section--left fade-in">
+    <div class="container">
+      <h2 data-i18n="scan.title">用語スキャナー</h2>
+      <p class="section-intro" data-i18n="scan.intro">AIエージェントはすでにあなたのコードベースを知っています。VOVOCIがプロンプトを渡すと — AIが語彙表を返します。インポートすれば、すべての音声入力で正しいスペルが自動的に使用されます。</p>
+
+      <div class="scanner-flow stagger-in">
+        <div class="scanner-step">
+          <div class="scanner-step-num">1</div>
+          <div class="scanner-step-body">
+            <h3 data-i18n="scan.copyTitle">プロンプトをコピー</h3>
+            <p data-i18n="scan.copyDesc">VOVOCIには、用語スキャナータブに内蔵プロンプトが含まれています。ワンクリックでクリップボードにコピーできます。</p>
+          </div>
+        </div>
+        <div class="scanner-arrow" aria-hidden="true">
+          <svg width="40" height="16" viewBox="0 0 40 16"><path d="M0 8h36M30 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="scanner-step">
+          <div class="scanner-step-num">2</div>
+          <div class="scanner-step-body">
+            <h3 data-i18n="scan.pasteTitle">AIエージェントに貼り付け</h3>
+            <p data-i18n="scan.pasteDesc">Claude、ChatGPT、Gemini、または任意のAIアシスタントにプロンプトを渡してください。環境 — ツール、フレームワーク、API、ドメイン用語 — を分析し、Markdownの語彙表を出力します。</p>
+          </div>
+        </div>
+        <div class="scanner-arrow" aria-hidden="true">
+          <svg width="40" height="16" viewBox="0 0 40 16"><path d="M0 8h36M30 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="scanner-step">
+          <div class="scanner-step-num">3</div>
+          <div class="scanner-step-body">
+            <h3 data-i18n="scan.importTitle">インポートして完了</h3>
+            <p data-i18n-html="scan.importDesc">エージェントの出力を <code>.md</code> ファイルとして保存し、VOVOCIのスキャナーで開いてインポートしてください。すべての用語が今後の音声洗練に適用されます — 手動入力は不要です。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="scanner-prompt-preview">
+        <div class="scanner-prompt-header">
+          <span class="scanner-prompt-tag" data-i18n="scan.promptTag">内蔵プロンプト（プレビュー）</span>
+        </div>
+        <pre class="scanner-prompt-code"><code>Please analyze my development environment, codebase, and frequently used
+tools, frameworks, APIs, and domain-specific terminology.
+Export a vocabulary catalog as a Markdown table:
+
+| Term | Preferred | Note |
+|---|---|---|
+| Example Term | Preferred Form | Brief description |</code></pre>
+        <p class="scanner-prompt-note" data-i18n="scan.promptNote">完全なプロンプトには、ツール名、APIサービス、ドメイン用語、プロジェクト固有の固有名詞、および音声認識エンジンが誤認識する可能性のある用語に関する指示が含まれます。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Providers -->
+  <section id="providers" class="section fade-in">
+    <div class="container">
+      <h2 data-i18n="prov.title">プロバイダー</h2>
+      <p class="section-intro" data-i18n="prov.intro">VOVOCIは6つのLLMプロバイダーをすぐに利用でき、ローカルの OpenAI-compatible モデルサーバーにも対応します。各プロバイダーは標準APIを通じて接続されるため、単一ベンダーに縛られることはありません。</p>
+      <div class="providers-grid">
+        <div class="provider-item">
+          <div class="provider-icon">
+            <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>
+          </div>
+          <span class="provider-name">OpenAI Compatible</span>
+        </div>
+        <div class="provider-item">
+          <div class="provider-icon">
+            <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M16.778 1.844v1.919q-.569-.026-1.138-.032-.708-.008-1.415.037c-1.93.126-4.023.728-6.149 2.237-2.911 2.066-2.731 1.95-4.14 2.75-.396.223-1.342.574-2.185.798-.841.225-1.753.333-1.751.333v4.229s.768.108 1.61.333c.842.224 1.789.575 2.185.799 1.41.798 1.228.683 4.14 2.75 2.126 1.509 4.22 2.11 6.148 2.236.88.058 1.716.041 2.555.005v1.918l7.222-4.168-7.222-4.17v2.176c-.86.038-1.611.065-2.278.021-1.364-.09-2.417-.357-3.979-1.465-2.244-1.593-2.866-2.027-3.68-2.508.889-.518 1.449-.906 3.822-2.59 1.56-1.109 2.614-1.377 3.978-1.466.667-.044 1.418-.017 2.278.02v2.176L24 6.014Z"/></svg>
+          </div>
+          <span class="provider-name">OpenRouter</span>
+        </div>
+        <div class="provider-item">
+          <div class="provider-icon">
+            <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 0C8.016 0 4.756.255 2.493 2.516.23 4.776 0 8.033 0 12.012c0 3.98.23 7.235 2.494 9.497C4.757 23.77 8.017 24 12 24c3.983 0 7.243-.23 9.506-2.491C23.77 19.247 24 15.99 24 12.012c0-3.984-.233-7.243-2.502-9.504C19.234.252 15.978 0 12 0zM4.906 7.405h5.624c1.47 0 3.007.068 3.764.827.746.746.827 2.233.83 3.676v4.54a.15.15 0 0 1-.152.147h-1.947a.15.15 0 0 1-.152-.148V11.83c-.002-.806-.048-1.634-.464-2.051-.358-.36-1.026-.441-1.72-.458H7.158a.15.15 0 0 0-.151.147v6.98a.15.15 0 0 1-.152.148H4.906a.15.15 0 0 1-.15-.148V7.554a.15.15 0 0 1 .15-.149zm12.131 0h1.949a.15.15 0 0 1 .15.15v8.892a.15.15 0 0 1-.15.148h-1.949a.15.15 0 0 1-.151-.148V7.554a.15.15 0 0 1 .151-.149zM8.92 10.948h2.046c.083 0 .15.066.15.147v5.352a.15.15 0 0 1-.15.148H8.92a.15.15 0 0 1-.152-.148v-5.352a.15.15 0 0 1 .152-.147Z"/></svg>
+          </div>
+          <span class="provider-name">Xiaomi MiMo</span>
+        </div>
+        <div class="provider-item">
+          <div class="provider-icon">
+            <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"/></svg>
+          </div>
+          <span class="provider-name">Google Gemini</span>
+        </div>
+        <div class="provider-item provider-item--highlight">
+          <div class="provider-icon">
+            <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M8.948 8.798v-1.43a6.7 6.7 0 0 1 .424-.018c3.922-.124 6.493 3.374 6.493 3.374s-2.774 3.851-5.75 3.851c-.398 0-.787-.062-1.158-.185v-4.346c1.528.185 1.837.857 2.747 2.385l2.04-1.714s-1.492-1.952-4-1.952a6.016 6.016 0 0 0-.796.035m0-4.735v2.138l.424-.027c5.45-.185 9.01 4.47 9.01 4.47s-4.08 4.964-8.33 4.964c-.37 0-.733-.035-1.095-.097v1.325c.3.035.61.062.91.062 3.957 0 6.82-2.023 9.593-4.408.459.371 2.34 1.263 2.73 1.652-2.633 2.208-8.772 3.984-12.253 3.984-.335 0-.653-.018-.971-.053v1.864H24V4.063zm0 10.326v1.131c-3.657-.654-4.673-4.46-4.673-4.46s1.758-1.944 4.673-2.262v1.237H8.94c-1.528-.186-2.73 1.245-2.73 1.245s.68 2.412 2.739 3.11M2.456 10.9s2.164-3.197 6.5-3.533V6.201C4.153 6.59 0 10.653 0 10.653s2.35 6.802 8.948 7.42v-1.237c-4.84-.6-6.492-5.936-6.492-5.936z"/></svg>
+          </div>
+          <span class="provider-name">NVIDIA NIM</span>
+          <span class="provider-badge" data-i18n="prov.freeTier">無料ティア</span>
+        </div>
+        <div class="provider-item">
+          <div class="provider-icon">
+            <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2h11A2.5 2.5 0 0 1 20 4.5v15A2.5 2.5 0 0 1 17.5 22h-11A2.5 2.5 0 0 1 4 19.5zm2.5-.75a.75.75 0 0 0-.75.75v15c0 .414.336.75.75.75h11a.75.75 0 0 0 .75-.75v-15a.75.75 0 0 0-.75-.75zM8 7h8v1.5H8zm0 3.25h8v1.5H8zm0 3.25h5.5V15H8zm0 4h2v1.5H8zm3.5 0h2v1.5h-2zm3.5 0h1v1.5h-1z"/></svg>
+          </div>
+          <span class="provider-name">Local Model</span>
+          <span class="provider-badge" data-i18n="prov.local">ローカルAPI</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Model Performance -->
+  <section id="model-performance" class="section section--hero-like fade-in">
+    <div class="container">
+      <h2 data-i18n="model.title">モデル性能（速度とレイテンシー重点）</h2>
+      <p class="section-intro" data-i18n="model.intro">リアルタイム音声構造化のために、低い初回トークンレイテンシーと高速なトークンスループットを優先してください。以下のデータはプロバイダーベンチマークと公開評価に基づいています。</p>
+
+      <div class="table-wrapper">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th data-i18n="model.thModel">モデル</th>
+              <th data-i18n="model.thSpeed">速度 (ms/トークン)</th>
+              <th data-i18n="model.thLatency">レイテンシー (ms)</th>
+              <th data-i18n="model.thUseCase">最適なユースケース</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Gemini 2.5 Flash</td>
+              <td>~5-8</td>
+              <td>~300-600</td>
+              <td data-i18n="model.geminiUse">高速な混合言語構造化のデフォルト選択</td>
+            </tr>
+            <tr>
+              <td>OpenAI gpt-oss-20b (NVIDIA)</td>
+              <td>~8-12</td>
+              <td>~500-900</td>
+              <td data-i18n="model.gptUse">リアルタイムアシスタント出力のコスト/性能バランス</td>
+            </tr>
+            <tr>
+              <td>Qwen2.5-Coder-7B-Instruct</td>
+              <td>~10-16</td>
+              <td>~700-1200</td>
+              <td data-i18n="model.qwenUse">コーディング指向の構造化とコマンド書き換え</td>
+            </tr>
+            <tr>
+              <td>nvidia/nemotron-nano-9b-v2</td>
+              <td>~7-11</td>
+              <td>~400-800</td>
+              <td data-i18n="model.nemotronUse">低レイテンシーの多言語構造磨き</td>
+            </tr>
+            <tr>
+              <td>mistralai/mistral-small-24b-instruct</td>
+              <td>~12-20</td>
+              <td>~900-1600</td>
+              <td data-i18n="model.mistralUse">レイテンシーが重要でない場合の高品質な長文回答</td>
+            </tr>
+            <tr>
+              <td>x-ai/grok-4.1-fast</td>
+              <td>~4-7</td>
+              <td>~200-500</td>
+              <td data-i18n="model.grokUse">強力な多言語構造化を備えた超高速推論</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card card--dark">
+        <h3 data-i18n="model.interpTitle">クイック解釈</h3>
+        <p data-i18n="model.interpDesc">即時のインタラクションを優先するなら、まず低レイテンシーモデルを選び、次にms/トークンを最適化してください。ほとんどのVOVOCIユーザーには、Gemini 2.5 FlashまたはNVIDIA gpt-oss-20bが最も強力なリアルタイム体験を提供します。</p>
+      </div>
+
+      <div class="card card--dark card--dark-gap">
+        <h3 data-i18n="model.refTitle">参考資料</h3>
+        <p>
+          <a href="https://artificialanalysis.ai" target="_blank" rel="noopener noreferrer">Artificial Analysis</a> |
+          <a href="https://build.nvidia.com/models" target="_blank" rel="noopener noreferrer">NVIDIA Build Model Cards</a> |
+          <a href="https://huggingface.co/models" target="_blank" rel="noopener noreferrer">Hugging Face Model Hub</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Translation Mode -->
+  <section id="translation-mode" class="section section--surface fade-in">
+    <div class="container">
+      <h2 data-i18n="trans.title">デュアルホットキー翻訳モード</h2>
+      <p class="section-intro" data-i18n="trans.intro">翻訳専用の2番目のホットキーを割り当てます。通常の口述ホットキーの代わりにこれを押すと、VOVOCIが設定した目標言語に音声を自動翻訳します。</p>
+
+      <div class="steps">
+        <div class="step">
+          <h3><span class="step-num">1</span><span data-i18n="trans.setupTitle">翻訳ホットキーを設定</span></h3>
+          <p data-i18n-html="trans.setupDesc">設定で翻訳モード用の<strong>2番目のホットキー</strong>を割り当ててください — 通常の口述ホットキーとは別に。</p>
+        </div>
+        <div class="step">
+          <h3><span class="step-num">2</span><span data-i18n="trans.speakTitle">翻訳ホットキーを押しながら話す</span></h3>
+          <p data-i18n="trans.speakDesc">翻訳ホットキーを押し続けながら、任意の言語や混合言語形式で自然に話してください。</p>
+        </div>
+        <div class="step">
+          <h3><span class="step-num">3</span><span data-i18n="trans.outputTitle">翻訳された構造化出力を取得</span></h3>
+          <p data-i18n="trans.outputDesc">VOVOCIが設定した目標言語に結果を自動翻訳・構造化し、任意のアプリですぐに使用できる状態にします。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Start -->
+  <section id="quickstart" class="section fade-in">
+    <div class="container">
+      <h2 data-i18n="qs.title">クイックスタート</h2>
+      <div class="steps">
+        <div class="step">
+          <h3><span class="step-num">1</span><span data-i18n="qs.cloneTitle">クローンとセットアップ</span></h3>
+          <div class="code-wrapper">
+            <pre class="code-block"><code>git clone https://github.com/lovemage/vovoci.git
+cd vovoci
+python -m venv .venv
+.venv\Scripts\activate</code></pre>
+            <button class="copy-btn" aria-label="Copy to clipboard">
+              <svg class="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="step">
+          <h3><span class="step-num">2</span><span data-i18n="qs.depsTitle">依存関係のインストール</span></h3>
+          <div class="code-wrapper">
+            <pre class="code-block"><code>pip install keyboard numpy sounddevice faster-whisper ctranslate2 pystray pillow</code></pre>
+            <button class="copy-btn" aria-label="Copy to clipboard">
+              <svg class="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="step">
+          <h3><span class="step-num">3</span><span data-i18n="qs.runTitle">実行</span></h3>
+          <div class="code-wrapper">
+            <pre class="code-block"><code>python app.py</code></pre>
+            <button class="copy-btn" aria-label="Copy to clipboard">
+              <svg class="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <p class="note" data-i18n-html="qs.note">ポータブルZIP版は初回に <code>Run-VOVOCI-First-Time.cmd</code> を先に実行してください。STTモデルは初回利用時に自動ダウンロードされ（初回のみ要ネット接続）、以後はローカルキャッシュをオフライン再利用します。</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="section section--surface fade-in">
+    <div class="container">
+      <h2 data-i18n="faq.title">よくある質問</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-1">
+            <span data-i18n="faq.q1">VOVOCIは無料ですか？</span>
+            <svg class="faq-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="faq-answer" id="faq-1">
+            <div class="faq-answer-inner">
+              <p data-i18n="faq.a1">完全に無料です。アプリはApache 2.0ライセンスのオープンソースです。有料ティア、機能制限、アプリ自体の使用量制限はありません。LLM APIの費用は選択したプロバイダーによって異なりますが — 多くが寛大な無料ティアを提供しています。</p>
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-2">
+            <span data-i18n="faq.q2">インターネット接続が必要ですか？</span>
+            <svg class="faq-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="faq-answer" id="faq-2">
+            <div class="faq-answer-inner">
+              <p data-i18n="faq.a2">音声テキスト変換には必要ありません。変換はローカルで実行されます。LLMによる洗練は選択したプロバイダー次第です。ホスト型APIにはインターネットが必要で、Local Model にはローカルサーバーの起動が必要です。</p>
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-3">
+            <span data-i18n="faq.q3">どの言語をサポートしていますか？</span>
+            <svg class="faq-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="faq-answer" id="faq-3">
+            <div class="faq-answer-inner">
+              <p data-i18n="faq.a3">faster-whisperが文字起こしできる任意の言語 — 英語、中国語、日本語、スペイン語、フランス語、ドイツ語、韓国語など数十言語が含まれます。混合言語の口述のために、メインと補助の言語を設定できます。</p>
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-4">
+            <span data-i18n="faq.q4">GPUは必要ですか？</span>
+            <svg class="faq-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="faq-answer" id="faq-4">
+            <div class="faq-answer-inner">
+              <p data-i18n="faq.a4">必要ありませんが、あると役立ちます。faster-whisperは特に小さいモデルの場合、CPUでも問題なく動作します。CUDA対応のGPUがあれば、大きいモデル使用時の変換速度が向上します。</p>
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-5">
+            <span data-i18n="faq.q5">LLM APIに費用はかかりますか？</span>
+            <svg class="faq-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="faq-answer" id="faq-5">
+            <div class="faq-answer-inner">
+              <p data-i18n="faq.a5">プロバイダーによって異なります。NVIDIA NIMは無料ティアのエンドポイントを提供し、OpenRouterには低コストのトークン課金オプションがあり、Google Geminiには無料ティアがあります。Local Model は自分のサーバーを使います。VOVOCIは追加料金を一切請求しません。</p>
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-6">
+            <span data-i18n="faq.q6">どのデスクトッププラットフォームに対応しますか？</span>
+            <svg class="faq-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="faq-answer" id="faq-6">
+            <div class="faq-answer-inner">
+              <p data-i18n="faq.a6">Windows、macOS、Linux x86_64 に対応しています。一部の Linux デスクトップでは xdotool や wtype などの入力補助ツールが必要です。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-7">
+            <span data-i18n="faq.q7">音声はアップロードされますか？</span>
+            <svg class="faq-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="faq-answer" id="faq-7">
+            <div class="faq-answer-inner">
+              <p data-i18n="faq.a7">いいえ。音声は自分のパソコン内で文字に変換されます。選んだ AI プロバイダーに送られるのは変換後の文字だけで、Local Model の場合は自分のサーバーに送られます。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer id="footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="footer-brand">VOVOCI</span>
+        <p data-i18n="footer.desc">oceanads.orgが構築 — オープンソース、制限なし。</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="#how-it-works" data-i18n="nav.how">仕組み</a>
+        <a href="#features" data-i18n="nav.features">機能</a>
+        <a href="#quickstart" data-i18n="nav.quickstart">クイックスタート</a>
+        <a href="#faq" data-i18n="nav.faq">よくある質問</a>
+      </nav>
+      <nav class="footer-right" aria-label="Footer links">
+        <a href="https://github.com/lovemage/vovoci" class="footer-github" target="_blank" rel="noopener noreferrer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          <span>GitHub</span>
+        </a>
+        <p data-i18n="footer.license">Apache 2.0</p>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/lang.js"></script>
+  <script src="/script.js"></script>
+</body>
+</html>
