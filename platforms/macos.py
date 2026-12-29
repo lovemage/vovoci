@@ -199,6 +199,7 @@ class MacOSPlatformAdapter(PlatformAdapter):
     def open_system_settings(self, target: str) -> bool:
         target_key = (target or "").strip().lower()
         mapping = {
+            "sound": "x-apple.systempreferences:com.apple.preference.sound?input",
             "microphone": "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
             "accessibility": "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
             "input_monitoring": "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent",

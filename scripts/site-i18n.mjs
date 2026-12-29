@@ -1,9 +1,9 @@
 /* ============================================================
-   VOVOCI i18n — Multi-language support
+   VOVOCI website text, used by scripts/build-site.mjs
    Languages: en, zh-TW, ko, ja, th
    ============================================================ */
 
-const translations = {
+export const translations = {
   en: {
     // Nav
     "nav.how": "How It Works",
@@ -17,15 +17,33 @@ const translations = {
     "nav.github": "GitHub",
 
     // Hero
-    "hero.title": "Your Structured Secretary for<br>Vibecoding and Real Conversation.",
-    "hero.sub": "VOVOCI is built for fast idea-to-text workflows: coding thoughts, daily notes, social media drafts, and everyday chat. Speak naturally, let VOVOCI structure your meaning, then send clean output to the app you're already using.",
-    "hero.small": "One voice workflow. Many scenarios. Available for Windows, macOS, and Linux.",
-    "release.kicker": "New in v0.1.10",
-    "release.title": "A talking parrot on your desktop.",
-    "release.body": "Close the window and VOVOCI stays as a small round parrot. Click it to start or stop dictating, drag it anywhere, and right-click to hide it. An orange ring shows when it is listening.",
-    "release.local": "The translate hotkey now always translates, and models that must think run with minimal thinking: Gemini 3.8 Flash went from about 7 seconds to 2 in our test. On Windows, Left Alt no longer starts a Right Alt recording.",
-    "hero.download": "Download v0.1.10",
+    "hero.title": "Say it messy.<br>Get it clean.",
+    "hero.sub": "Free AI voice typing for your desktop. Hold a key, talk the way you think, and VOVOCI types clear, organised text into the app you are using.",
+    "hero.small": "Open source. Speech recognition runs on your own computer. Windows, macOS, and Linux.",
+    "hero.download": "Download free (v0.1.11)",
     "hero.github": "View on GitHub",
+
+    // What is new
+    "news.kicker": "New in v0.1.11",
+    "news.title": "You talk. It tidies up. You keep working.",
+    "news.intro": "This update is about the small moments that slow you down: wondering if it heard you, fixing names by hand, and reading back a wall of text.",
+    "news.fix": "Also fixed: the recording hotkey on Windows no longer stops responding, and model search shows the full list again.",
+    "news.1t": "Writes the way you would",
+    "news.1d": "Ramble across three topics and get three short paragraphs, main point first. A single thought stays a sentence. Lists appear only when you really listed things.",
+    "news.2t": "Knows the names you use",
+    "news.2d": "Seedance, Claude Code, DeepSeek, Cloudflare, Neon: more than 90 product and tech names are built in, and common mishearings such as “cloud code” are corrected for you.",
+    "news.3t": "See what it is doing",
+    "news.3d": "The desktop parrot shows an orange ring while it listens and a turning green ring while it writes. Click to talk, double-click to open the window.",
+    "news.4t": "Finds problems before you do",
+    "news.4d": "No microphone, no speech model, no API key? VOVOCI checks at startup and every three hours, tells you at the top of the window, and one click takes you to the fix.",
+    "news.5t": "Updates in one click",
+    "news.5d": "A new version shows up as a banner. On Windows, click it: VOVOCI downloads the update, verifies it, and reopens. On macOS and Linux it opens the download page.",
+    "news.6t": "Smaller window, dark mode",
+    "news.6d": "The window takes 60% less screen space, and dark mode is one click away.",
+    "alt.hero": "VOVOCI voice typing on the desktop: rambling speech becomes a clear message",
+    "alt.states": "VOVOCI parrot button: ready, listening with an orange ring, working with a green ring",
+    "alt.alerts": "VOVOCI alerts at the top of the window with one-click fixes",
+    "alt.app": "VOVOCI main window with provider, model, hotkey, and history",
 
     // How It Works
     "how.title": "How It Works",
@@ -149,15 +167,17 @@ const translations = {
     "faq.q5": "Will the LLM API cost me money?",
     "faq.a5": "Depends on the provider. NVIDIA NIM offers free-tier endpoints, OpenRouter has low-cost pay-per-token options, Google Gemini has a free tier, and Local Model uses your own server. VOVOCI doesn't add any fees on top.",
     "faq.q6": "Which desktop platforms are supported?",
-    "faq.a6": "VOVOCI v0.1.10 publishes Windows, macOS, and Linux x86_64 packages. Some Linux desktops may require input helpers such as xdotool or wtype.",
+    "faq.a6": "Windows, macOS, and Linux x86_64. Some Linux desktops need an input helper such as xdotool or wtype.",
+    "faq.q7": "Is my voice uploaded anywhere?",
+    "faq.a7": "No. Your speech is turned into text on your own computer. Only that text is sent to the AI provider you choose, and with Local Model it goes to your own server instead.",
 
     // Footer
     "footer.desc": "Built by oceanads.org — open source, no strings attached.",
     "footer.license": "Apache 2.0",
 
     // Meta
-    "meta.title": "VOVOCI — Structured Voice Secretary for Vibecoding and Everyday Conversation",
-    "meta.description": "VOVOCI is a structured voice secretary for Windows, macOS, and Linux. Turn speech into clean, refined text for notes, social posts, and coding.",
+    "meta.title": "VOVOCI — Free AI Voice Typing for Windows, macOS & Linux",
+    "meta.description": "Free, open-source voice typing. Speak naturally and VOVOCI types clear, organised text in any app. Speech recognition runs on your computer with Whisper.",
   },
 
   "zh-TW": {
@@ -173,15 +193,33 @@ const translations = {
     "nav.github": "GitHub",
 
     // Hero
-    "hero.title": "你的結構化語音秘書，<br>專為 Vibecoding 與日常對話而生。",
-    "hero.sub": "VOVOCI 為快速「想法轉文字」工作流程而設計：程式開發構思、每日筆記、社群媒體草稿、日常溝通皆適用。自然地說話，讓 VOVOCI 整理你的語意，再將乾淨的輸出傳送到你正在使用的應用程式。",
-    "hero.small": "一套語音工作流程，多種使用情境，支援 Windows、macOS 與 Linux。",
-    "release.kicker": "v0.1.10 新功能",
-    "release.title": "會說話的鸚鵡，待在你的桌面。",
-    "release.body": "關閉視窗後，VOVOCI 會變成一隻圓形小鸚鵡。點一下開始或停止錄音，可以拖到任何位置，按右鍵就能隱藏。外圈變成橘色代表正在聆聽。",
-    "release.local": "翻譯快捷鍵現在一定會翻譯；無法關閉思考的模型會改用最低思考，Gemini 3.8 Flash 實測從約 7 秒縮短到 2 秒。Windows 上按左 Alt 也不會再誤觸右 Alt 錄音。",
-    "hero.download": "下載 v0.1.10",
+    "hero.title": "隨口說，<br>就能打出通順文字",
+    "hero.sub": "免費的桌面 AI 語音輸入工具。按住一個鍵，想到什麼說什麼，VOVOCI 會把條理清楚的文字直接打進你正在用的程式。",
+    "hero.small": "開源免費，語音辨識在自己的電腦上完成。支援 Windows、macOS 與 Linux。",
+    "hero.download": "免費下載 v0.1.11",
     "hero.github": "在 GitHub 查看",
+
+    // What is new
+    "news.kicker": "v0.1.11 新功能",
+    "news.title": "你負責說，它負責整理。",
+    "news.intro": "這次更新處理的都是會打斷你的小事：不確定它有沒有聽到、專有名詞要自己改、打出來一整段沒有分段。",
+    "news.fix": "同時修正：Windows 錄音快捷鍵不再失去反應，模型搜尋也恢復顯示完整清單。",
+    "news.1t": "整理得就跟你自己打的一樣",
+    "news.1d": "一口氣講了三件事，就分成三小段，重點放前面。只講一件事，就是通順的一句話。真的在列項目時，才會條列。",
+    "news.2t": "認得你常用的專有名詞",
+    "news.2d": "Seedance、Claude Code、DeepSeek、Cloudflare、Neon 等 90 多個產品與技術名稱已經內建，常見的誤聽（例如「cloud code」）也會自動改正。",
+    "news.3t": "一眼就知道它在做什麼",
+    "news.3d": "桌面上的鸚鵡在聆聽時是橘圈，整理文字時是轉動的綠圈。點一下開始說話，點兩下打開視窗。",
+    "news.4t": "有問題，先告訴你",
+    "news.4d": "沒有麥克風、沒有語音模型、沒填 API Key？開啟時和每三小時都會自動檢查，直接顯示在視窗上方，點一下就能處理。",
+    "news.5t": "點一下就更新",
+    "news.5d": "有新版本時，視窗上方會出現提示。在 Windows 上點一下，就會自動下載、核對並重新開啟；macOS 與 Linux 會開啟下載頁。",
+    "news.6t": "視窗更小，還有深色模式",
+    "news.6d": "視窗佔用的螢幕空間少了六成，深色模式一鍵切換。",
+    "alt.hero": "VOVOCI 桌面語音輸入：把隨口說的話整理成通順文字",
+    "alt.states": "VOVOCI 鸚鵡按鈕：待命、橘圈聆聽中、綠圈處理中",
+    "alt.alerts": "VOVOCI 視窗上方的問題提示，點一下就能處理",
+    "alt.app": "VOVOCI 主視窗：供應商、模型、快捷鍵與歷史紀錄",
 
     // How It Works
     "how.title": "運作原理",
@@ -305,15 +343,17 @@ const translations = {
     "faq.q5": "LLM API 會產生費用嗎？",
     "faq.a5": "取決於供應商。NVIDIA NIM 提供免費端點，OpenRouter 有低成本按 token 計費選項，Google Gemini 有免費方案，Local Model 則使用你自己的本機服務。VOVOCI 不收取任何額外費用。",
     "faq.q6": "支援哪些桌面平台？",
-    "faq.a6": "VOVOCI v0.1.10 提供 Windows、macOS 與 Linux x86_64 發佈檔案。部分 Linux 桌面環境可能需要 xdotool 或 wtype 等輸入輔助工具。",
+    "faq.a6": "支援 Windows、macOS 與 Linux x86_64。部分 Linux 桌面需要 xdotool 或 wtype 等輸入輔助工具。",
+    "faq.q7": "我的聲音會上傳嗎？",
+    "faq.a7": "不會。語音會在你自己的電腦上轉成文字，只有轉好的文字會送到你選擇的 AI 供應商；使用 Local Model 時，則是送到你自己的伺服器。",
 
     // Footer
     "footer.desc": "由 oceanads.org 打造——開源，無附帶條件。",
     "footer.license": "Apache 2.0",
 
     // Meta
-    "meta.title": "VOVOCI — 專為 Vibecoding 與日常對話打造的結構化語音秘書",
-    "meta.description": "VOVOCI 是支援 Windows、macOS 與 Linux 的結構化語音秘書，能把語音轉成適合筆記、社群貼文與程式工作的乾淨文字。",
+    "meta.title": "VOVOCI — 免費 AI 語音輸入軟體，語音轉文字自動整理",
+    "meta.description": "免費開源的 AI 語音輸入軟體，支援 Windows、macOS、Linux。自然說話，就能在任何程式打出條理清楚的文字；語音辨識用 Whisper 在自己的電腦上完成。",
   },
 
   ko: {
@@ -329,15 +369,33 @@ const translations = {
     "nav.github": "GitHub",
 
     // Hero
-    "hero.title": "바이브코딩과 일상 대화를 위한<br>구조화된 음성 비서.",
-    "hero.sub": "VOVOCI는 빠른 아이디어-텍스트 변환 워크플로를 위해 설계되었습니다: 코딩 구상, 일일 메모, 소셜 미디어 초안, 일상 대화까지. 자연스럽게 말하면 VOVOCI가 의미를 구조화하여 현재 사용 중인 앱으로 깔끔한 결과물을 전달합니다.",
-    "hero.small": "하나의 음성 워크플로. 다양한 시나리오. Windows, macOS, Linux를 지원합니다.",
-    "release.kicker": "v0.1.10 새로운 기능",
-    "release.title": "바탕화면에서 말하는 앵무새.",
-    "release.body": "창을 닫으면 VOVOCI가 작고 둥근 앵무새로 남습니다. 클릭해 녹음을 시작하거나 멈추고, 원하는 곳으로 드래그하고, 오른쪽 클릭으로 숨길 수 있습니다. 주황색 테두리는 듣고 있다는 표시입니다.",
-    "release.local": "번역 단축키가 이제 항상 번역합니다. 사고를 끌 수 없는 모델은 최소 사고로 실행되어, 테스트에서 Gemini 3.8 Flash가 약 7초에서 2초로 줄었습니다. Windows에서 왼쪽 Alt가 오른쪽 Alt 녹음을 시작하던 문제도 해결했습니다.",
-    "hero.download": "v0.1.10 다운로드",
+    "hero.title": "편하게 말하면,<br>깔끔하게 써 줍니다",
+    "hero.sub": "데스크톱용 무료 AI 음성 입력 도구. 키를 누른 채 생각나는 대로 말하면 VOVOCI가 정리된 문장을 사용 중인 앱에 바로 입력합니다.",
+    "hero.small": "오픈소스. 음성 인식은 내 컴퓨터에서 처리됩니다. Windows, macOS, Linux 지원.",
+    "hero.download": "무료 다운로드 v0.1.11",
     "hero.github": "GitHub에서 보기",
+
+    // What is new
+    "news.kicker": "v0.1.11 새로운 기능",
+    "news.title": "말은 당신이, 정리는 VOVOCI가.",
+    "news.intro": "이번 업데이트는 흐름을 끊는 작은 불편을 없앴습니다. 듣고 있는지 헷갈리는 순간, 직접 고쳐야 하는 이름, 문단 없이 길게 이어진 글까지.",
+    "news.fix": "추가 수정: Windows 녹음 단축키가 응답하지 않던 문제와 모델 검색 목록이 비어 있던 문제를 해결했습니다.",
+    "news.1t": "직접 쓴 것처럼 정리",
+    "news.1d": "세 가지 이야기를 한꺼번에 말해도 핵심부터 짧은 세 문단으로 나눕니다. 한 가지 생각은 한 문장으로, 목록은 실제로 나열했을 때만 만듭니다.",
+    "news.2t": "자주 쓰는 이름을 압니다",
+    "news.2d": "Seedance, Claude Code, DeepSeek, Cloudflare, Neon 등 90개가 넘는 제품·기술 이름이 내장되어 있고, “cloud code”처럼 자주 잘못 들리는 말도 바로잡습니다.",
+    "news.3t": "무엇을 하는지 한눈에",
+    "news.3d": "바탕화면의 앵무새는 들을 때 주황색, 글을 정리할 때 회전하는 초록색 테두리를 보여 줍니다. 클릭하면 말하기, 두 번 클릭하면 창 열기.",
+    "news.4t": "문제를 먼저 알려 줍니다",
+    "news.4d": "마이크, 음성 모델, API Key가 없나요? 시작할 때와 세 시간마다 자동으로 점검해 창 위쪽에 알려 주고, 클릭 한 번으로 해결 화면을 엽니다.",
+    "news.5t": "클릭 한 번으로 업데이트",
+    "news.5d": "새 버전이 나오면 배너가 나타납니다. Windows에서는 클릭하면 다운로드와 검증 후 다시 열리고, macOS와 Linux에서는 다운로드 페이지가 열립니다.",
+    "news.6t": "더 작은 창, 다크 모드",
+    "news.6d": "창이 차지하는 화면 공간이 60% 줄었고, 다크 모드는 클릭 한 번이면 됩니다.",
+    "alt.hero": "VOVOCI 데스크톱 음성 입력: 편하게 한 말이 정리된 문장으로",
+    "alt.states": "VOVOCI 앵무새 버튼: 대기, 듣는 중, 처리 중",
+    "alt.alerts": "VOVOCI 창 위쪽의 문제 알림",
+    "alt.app": "VOVOCI 기본 창",
 
     // How It Works
     "how.title": "작동 방식",
@@ -461,15 +519,17 @@ const translations = {
     "faq.q5": "LLM API 비용이 발생하나요?",
     "faq.a5": "제공업체에 따라 다릅니다. NVIDIA NIM은 무료 티어 엔드포인트를 제공하고, OpenRouter는 저렴한 토큰당 결제 옵션이 있으며, Google Gemini에는 무료 티어가 있고, Local Model은 자체 서버를 사용합니다. VOVOCI는 추가 수수료를 부과하지 않습니다.",
     "faq.q6": "어떤 데스크톱 플랫폼을 지원하나요?",
-    "faq.a6": "VOVOCI v0.1.10은 Windows, macOS, Linux x86_64 패키지를 제공합니다. 일부 Linux 데스크톱은 xdotool 또는 wtype 같은 입력 보조 도구가 필요할 수 있습니다.",
+    "faq.a6": "Windows, macOS, Linux x86_64를 지원합니다. 일부 Linux 데스크톱은 xdotool 또는 wtype 같은 입력 보조 도구가 필요합니다.",
+    "faq.q7": "내 목소리가 업로드되나요?",
+    "faq.a7": "아니요. 음성은 내 컴퓨터에서 텍스트로 변환됩니다. 변환된 텍스트만 선택한 AI 제공업체로 전송되며, Local Model을 쓰면 내 서버로 전송됩니다.",
 
     // Footer
     "footer.desc": "oceanads.org가 제작 — 오픈 소스, 아무 조건 없음.",
     "footer.license": "Apache 2.0",
 
     // Meta
-    "meta.title": "VOVOCI — 바이브코딩과 일상 대화를 위한 구조화된 음성 비서",
-    "meta.description": "VOVOCI는 Windows, macOS, Linux를 지원하는 구조화된 음성 비서입니다. 음성을 메모, 소셜 게시물, 코딩에 적합한 깔끔한 텍스트로 변환합니다.",
+    "meta.title": "VOVOCI — 무료 AI 음성 입력 프로그램 (Windows·macOS·Linux)",
+    "meta.description": "무료 오픈소스 AI 음성 입력. 자연스럽게 말하면 어떤 앱에서든 정리된 문장을 입력합니다. 음성 인식은 Whisper로 내 컴퓨터에서 처리됩니다.",
   },
 
   ja: {
@@ -485,15 +545,33 @@ const translations = {
     "nav.github": "GitHub",
 
     // Hero
-    "hero.title": "バイブコーディングと日常会話のための<br>構造化された音声秘書。",
-    "hero.sub": "VOVOCIは、アイデアをテキストに変換する高速ワークフロー向けに設計されています：コーディングの構想、日々のメモ、SNS投稿の下書き、日常会話まで。自然に話すだけで、VOVOCIが意味を構造化し、使用中のアプリに整ったテキストを送ります。",
-    "hero.small": "ひとつの音声ワークフロー。多様なシナリオ。Windows、macOS、Linux に対応します。",
-    "release.kicker": "v0.1.10 の新機能",
-    "release.title": "デスクトップで話すオウム。",
-    "release.body": "ウィンドウを閉じると、VOVOCI は小さな丸いオウムになります。クリックで録音を開始・停止、ドラッグで移動、右クリックで非表示にできます。オレンジ色の輪は聞き取り中の合図です。",
-    "release.local": "翻訳ホットキーは必ず翻訳するようになりました。思考を無効にできないモデルは最小の思考で動作し、テストでは Gemini 3.8 Flash が約 7 秒から 2 秒に短縮されました。Windows で左 Alt が右 Alt の録音を始める問題も修正しました。",
-    "hero.download": "v0.1.10 をダウンロード",
+    "hero.title": "思いつくまま話すだけ。<br>整った文章に。",
+    "hero.sub": "デスクトップ向けの無料AI音声入力ツール。キーを押しながら話すと、VOVOCI が整理した文章を使用中のアプリにそのまま入力します。",
+    "hero.small": "オープンソース。音声認識は自分のパソコン内で処理。Windows、macOS、Linux に対応。",
+    "hero.download": "無料ダウンロード v0.1.11",
     "hero.github": "GitHubで見る",
+
+    // What is new
+    "news.kicker": "v0.1.11 の新機能",
+    "news.title": "話すのはあなた。整えるのは VOVOCI。",
+    "news.intro": "今回の更新では、作業を止めていた小さな不便をなくしました。聞こえているか分からない、固有名詞を手で直す、段落のない長文が出てくる、といった場面です。",
+    "news.fix": "その他の修正：Windows の録音ホットキーが反応しなくなる問題と、モデル検索の一覧が表示されない問題を解決しました。",
+    "news.1t": "自分で書いたような文章に",
+    "news.1d": "三つの話題を続けて話しても、要点から始まる短い三段落に整えます。一つの考えは一文のまま。箇条書きは、実際に項目を挙げたときだけです。",
+    "news.2t": "よく使う名前を知っています",
+    "news.2d": "Seedance、Claude Code、DeepSeek、Cloudflare、Neon など 90 以上の製品名・技術名を内蔵。「cloud code」のような聞き間違いも自動で直します。",
+    "news.3t": "何をしているか一目で分かる",
+    "news.3d": "デスクトップのオウムは、聞き取り中はオレンジ、文章の整理中は回転する緑の輪で知らせます。クリックで話し始め、ダブルクリックでウィンドウを開きます。",
+    "news.4t": "問題を先にお知らせ",
+    "news.4d": "マイク、音声モデル、API Key が足りないときは、起動時と3時間ごとの自動チェックでウィンドウ上部に表示。クリックするだけで対処できます。",
+    "news.5t": "ワンクリックで更新",
+    "news.5d": "新しいバージョンはバナーでお知らせ。Windows ではクリックするとダウンロード、検証、再起動まで自動で行います。macOS と Linux ではダウンロードページを開きます。",
+    "news.6t": "小さなウィンドウとダークモード",
+    "news.6d": "ウィンドウの占有面積を60%削減。ダークモードもワンクリックです。",
+    "alt.hero": "VOVOCI のデスクトップ音声入力：話し言葉を整った文章に",
+    "alt.states": "VOVOCI のオウムボタン：待機、聞き取り中、処理中",
+    "alt.alerts": "VOVOCI のウィンドウ上部に表示されるお知らせ",
+    "alt.app": "VOVOCI のメインウィンドウ",
 
     // How It Works
     "how.title": "仕組み",
@@ -617,15 +695,17 @@ const translations = {
     "faq.q5": "LLM APIに費用はかかりますか？",
     "faq.a5": "プロバイダーによって異なります。NVIDIA NIMは無料ティアのエンドポイントを提供し、OpenRouterには低コストのトークン課金オプションがあり、Google Geminiには無料ティアがあります。Local Model は自分のサーバーを使います。VOVOCIは追加料金を一切請求しません。",
     "faq.q6": "どのデスクトッププラットフォームに対応しますか？",
-    "faq.a6": "VOVOCI v0.1.10 は Windows、macOS、Linux x86_64 パッケージを提供します。一部の Linux デスクトップでは xdotool や wtype などの入力補助ツールが必要です。",
+    "faq.a6": "Windows、macOS、Linux x86_64 に対応しています。一部の Linux デスクトップでは xdotool や wtype などの入力補助ツールが必要です。",
+    "faq.q7": "音声はアップロードされますか？",
+    "faq.a7": "いいえ。音声は自分のパソコン内で文字に変換されます。選んだ AI プロバイダーに送られるのは変換後の文字だけで、Local Model の場合は自分のサーバーに送られます。",
 
     // Footer
     "footer.desc": "oceanads.orgが構築 — オープンソース、制限なし。",
     "footer.license": "Apache 2.0",
 
     // Meta
-    "meta.title": "VOVOCI — バイブコーディングと日常会話のための構造化された音声秘書",
-    "meta.description": "VOVOCIはWindows、macOS、Linux対応の構造化音声秘書です。音声をメモ、SNS投稿、コーディングに使える整ったテキストへ変換します。",
+    "meta.title": "VOVOCI — 無料のAI音声入力ソフト（Windows・macOS・Linux）",
+    "meta.description": "無料・オープンソースのAI音声入力。自然に話すだけで、どのアプリにも整った文章を入力します。音声認識は Whisper を使い、自分のパソコン内で処理します。",
   },
 
   th: {
@@ -641,15 +721,33 @@ const translations = {
     "nav.github": "GitHub",
 
     // Hero
-    "hero.title": "เลขาฯ เสียงที่มีโครงสร้างสำหรับ<br>Vibecoding และการสนทนาจริง",
-    "hero.sub": "VOVOCI ออกแบบมาสำหรับเวิร์กโฟลว์แปลงความคิดเป็นข้อความที่รวดเร็ว: ความคิดด้านการเขียนโค้ด บันทึกประจำวัน ร่างโซเชียลมีเดีย และการสนทนาประจำวัน พูดตามธรรมชาติ ให้ VOVOCI จัดโครงสร้างความหมาย แล้วส่งผลลัพธ์ที่สะอาดไปยังแอปที่คุณใช้อยู่",
-    "hero.small": "เวิร์กโฟลว์เสียงเดียว หลากสถานการณ์ รองรับ Windows, macOS และ Linux",
-    "release.kicker": "ใหม่ใน v0.1.10",
-    "release.title": "นกแก้วพูดได้บนเดสก์ท็อปของคุณ",
-    "release.body": "เมื่อปิดหน้าต่าง VOVOCI จะกลายเป็นนกแก้ววงกลมเล็ก ๆ คลิกเพื่อเริ่มหรือหยุดบันทึกเสียง ลากไปวางที่ใดก็ได้ และคลิกขวาเพื่อซ่อน วงแหวนสีส้มแสดงว่ากำลังฟังอยู่",
-    "release.local": "ปุ่มลัดแปลภาษาจะแปลทุกครั้งแล้ว ส่วนโมเดลที่ปิดการคิดไม่ได้จะใช้การคิดขั้นต่ำ ในการทดสอบ Gemini 3.8 Flash ลดจากราว 7 วินาทีเหลือ 2 วินาที และบน Windows ปุ่ม Alt ซ้ายจะไม่เริ่มบันทึกแทน Alt ขวาอีก",
-    "hero.download": "ดาวน์โหลด v0.1.10",
+    "hero.title": "พูดตามสบาย<br>ได้ข้อความที่อ่านง่าย",
+    "hero.sub": "เครื่องมือพิมพ์ด้วยเสียง AI ฟรีสำหรับเดสก์ท็อป กดปุ่มค้างไว้แล้วพูดตามที่คิด VOVOCI จะพิมพ์ข้อความที่เรียบเรียงแล้วลงในแอปที่คุณใช้อยู่",
+    "hero.small": "โอเพนซอร์ส แปลงเสียงเป็นข้อความบนเครื่องของคุณเอง รองรับ Windows, macOS และ Linux",
+    "hero.download": "ดาวน์โหลดฟรี v0.1.11",
     "hero.github": "ดูบน GitHub",
+
+    // What is new
+    "news.kicker": "ใหม่ใน v0.1.11",
+    "news.title": "คุณพูด VOVOCI เรียบเรียงให้",
+    "news.intro": "อัปเดตนี้แก้เรื่องเล็ก ๆ ที่ทำให้งานสะดุด: ไม่แน่ใจว่าโปรแกรมได้ยินหรือไม่ ต้องแก้ชื่อเฉพาะเอง และข้อความยาวที่ไม่มีย่อหน้า",
+    "news.fix": "แก้ไขเพิ่มเติม: ปุ่มลัดบันทึกเสียงบน Windows ไม่หยุดตอบสนองอีก และการค้นหาโมเดลแสดงรายการครบแล้ว",
+    "news.1t": "เรียบเรียงเหมือนคุณพิมพ์เอง",
+    "news.1d": "พูดสามเรื่องรวดเดียวก็ได้สามย่อหน้าสั้น ๆ โดยขึ้นต้นด้วยประเด็นหลัก ความคิดเดียวจะเป็นประโยคเดียว และทำเป็นรายการเฉพาะเมื่อคุณไล่รายการจริง",
+    "news.2t": "รู้จักชื่อที่คุณใช้บ่อย",
+    "news.2d": "มีชื่อผลิตภัณฑ์และเทคโนโลยีในตัวกว่า 90 ชื่อ เช่น Seedance, Claude Code, DeepSeek, Cloudflare และ Neon พร้อมแก้คำที่มักฟังผิด เช่น “cloud code” ให้อัตโนมัติ",
+    "news.3t": "เห็นทันทีว่ากำลังทำอะไร",
+    "news.3d": "นกแก้วบนเดสก์ท็อปแสดงวงแหวนสีส้มขณะฟัง และวงแหวนสีเขียวหมุนขณะเรียบเรียง คลิกเพื่อพูด ดับเบิลคลิกเพื่อเปิดหน้าต่าง",
+    "news.4t": "แจ้งปัญหาก่อนที่คุณจะเจอ",
+    "news.4d": "ไม่มีไมโครโฟน โมเดลเสียง หรือ API Key ใช่ไหม VOVOCI ตรวจตอนเปิดและทุกสามชั่วโมง แล้วแจ้งที่ด้านบนของหน้าต่าง คลิกครั้งเดียวเพื่อแก้ไข",
+    "news.5t": "อัปเดตในคลิกเดียว",
+    "news.5d": "เมื่อมีเวอร์ชันใหม่จะมีแถบแจ้งเตือน บน Windows เพียงคลิก ระบบจะดาวน์โหลด ตรวจสอบ และเปิดใหม่ให้ ส่วน macOS และ Linux จะเปิดหน้าดาวน์โหลด",
+    "news.6t": "หน้าต่างเล็กลง พร้อมโหมดมืด",
+    "news.6d": "หน้าต่างใช้พื้นที่จอน้อยลง 60% และสลับโหมดมืดได้ในคลิกเดียว",
+    "alt.hero": "VOVOCI พิมพ์ด้วยเสียงบนเดสก์ท็อป",
+    "alt.states": "ปุ่มนกแก้ว VOVOCI: พร้อม กำลังฟัง กำลังทำงาน",
+    "alt.alerts": "การแจ้งเตือนด้านบนหน้าต่าง VOVOCI",
+    "alt.app": "หน้าต่างหลักของ VOVOCI",
 
     // How It Works
     "how.title": "วิธีการทำงาน",
@@ -773,168 +871,16 @@ const translations = {
     "faq.q5": "API ของ LLM จะมีค่าใช้จ่ายหรือไม่?",
     "faq.a5": "ขึ้นอยู่กับผู้ให้บริการ NVIDIA NIM มี endpoint ระดับฟรี OpenRouter มีตัวเลือกจ่ายตาม token ที่ต้นทุนต่ำ Google Gemini มีระดับฟรี และ Local Model ใช้เซิร์ฟเวอร์ของคุณเอง VOVOCI ไม่เพิ่มค่าธรรมเนียมใดๆ",
     "faq.q6": "รองรับแพลตฟอร์มเดสก์ท็อปใดบ้าง?",
-    "faq.a6": "VOVOCI v0.1.10 มีแพ็กเกจสำหรับ Windows, macOS และ Linux x86_64 เดสก์ท็อป Linux บางแบบอาจต้องใช้เครื่องมือช่วยป้อนข้อมูล เช่น xdotool หรือ wtype",
+    "faq.a6": "รองรับ Windows, macOS และ Linux x86_64 เดสก์ท็อป Linux บางแบบต้องใช้เครื่องมือช่วยป้อนข้อมูล เช่น xdotool หรือ wtype",
+    "faq.q7": "เสียงของฉันถูกอัปโหลดหรือไม่",
+    "faq.a7": "ไม่ เสียงจะถูกแปลงเป็นข้อความบนเครื่องของคุณเอง มีเพียงข้อความที่ส่งไปยังผู้ให้บริการ AI ที่คุณเลือก และหากใช้ Local Model ข้อความจะส่งไปยังเซิร์ฟเวอร์ของคุณเอง",
 
     // Footer
     "footer.desc": "สร้างโดย oceanads.org — โอเพ่นซอร์ส ไม่มีเงื่อนไขแฝง",
     "footer.license": "Apache 2.0",
 
     // Meta
-    "meta.title": "VOVOCI — เลขาฯ เสียงที่มีโครงสร้างสำหรับ Vibecoding และการสนทนาประจำวัน",
-    "meta.description": "VOVOCI คือเลขาฯ เสียงแบบมีโครงสร้างสำหรับ Windows, macOS และ Linux ที่แปลงเสียงเป็นข้อความพร้อมใช้สำหรับบันทึก โซเชียล และงานเขียนโค้ด",
+    "meta.title": "VOVOCI — โปรแกรมพิมพ์ด้วยเสียง AI ฟรี สำหรับ Windows, macOS, Linux",
+    "meta.description": "พิมพ์ด้วยเสียงฟรีและโอเพนซอร์ส พูดตามปกติแล้ว VOVOCI จะพิมพ์ข้อความที่เรียบเรียงแล้วลงในทุกแอป แปลงเสียงเป็นข้อความบนเครื่องของคุณด้วย Whisper",
   },
 };
-
-/* ============================================================
-   Language Application
-   ============================================================ */
-
-function applyLanguage(lang) {
-  const t = translations[lang] || translations["en"];
-
-  // Apply textContent translations
-  document.querySelectorAll("[data-i18n]").forEach((el) => {
-    const key = el.getAttribute("data-i18n");
-    if (t[key] !== undefined) {
-      el.textContent = t[key];
-    }
-  });
-
-  // Apply innerHTML translations (for elements with HTML tags)
-  document.querySelectorAll("[data-i18n-html]").forEach((el) => {
-    const key = el.getAttribute("data-i18n-html");
-    if (t[key] !== undefined) {
-      el.innerHTML = t[key];
-    }
-  });
-
-  // Update <html lang="">
-  document.documentElement.lang = lang;
-
-  // Update <title>
-  if (t["meta.title"]) {
-    document.title = t["meta.title"];
-  }
-
-  // Update <meta name="description">
-  const metaDesc = document.querySelector('meta[name="description"]');
-  if (metaDesc && t["meta.description"]) {
-    metaDesc.setAttribute("content", t["meta.description"]);
-  }
-
-  // Update OG tags
-  const ogTitle = document.querySelector('meta[property="og:title"]');
-  if (ogTitle && t["meta.title"]) {
-    ogTitle.setAttribute("content", t["meta.title"]);
-  }
-  const ogDesc = document.querySelector('meta[property="og:description"]');
-  if (ogDesc && t["meta.description"]) {
-    ogDesc.setAttribute("content", t["meta.description"]);
-  }
-
-  // Save to localStorage
-  localStorage.setItem("vovoci-lang", lang);
-
-  // Update switcher display
-  const labels = {
-    en: "EN",
-    "zh-TW": "繁中",
-    ko: "한국어",
-    ja: "日本語",
-    th: "ไทย",
-  };
-  const currentLabel = document.querySelector(".lang-current-label");
-  if (currentLabel) {
-    currentLabel.textContent = labels[lang] || lang.toUpperCase();
-  }
-
-  // Update active state on option buttons
-  document.querySelectorAll(".lang-option").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.lang === lang);
-  });
-}
-
-/* ============================================================
-   Language Switcher Interaction
-   ============================================================ */
-
-function initLangSwitcher() {
-  const switcher = document.querySelector(".lang-switcher");
-  const currentBtn = document.querySelector(".lang-current");
-
-  if (!switcher || !currentBtn) return;
-
-  // Toggle dropdown
-  currentBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const isOpen = switcher.classList.toggle("open");
-    currentBtn.setAttribute("aria-expanded", String(isOpen));
-  });
-
-  // Language option selection
-  document.querySelectorAll(".lang-option").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const lang = btn.dataset.lang;
-      if (lang) {
-        applyLanguage(lang);
-        switcher.classList.remove("open");
-        currentBtn.setAttribute("aria-expanded", "false");
-      }
-    });
-  });
-
-  // Close on outside click
-  document.addEventListener("click", () => {
-    if (switcher.classList.contains("open")) {
-      switcher.classList.remove("open");
-      currentBtn.setAttribute("aria-expanded", "false");
-    }
-  });
-
-  // Close on Escape key
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && switcher.classList.contains("open")) {
-      switcher.classList.remove("open");
-      currentBtn.setAttribute("aria-expanded", "false");
-      currentBtn.focus();
-    }
-  });
-}
-
-/* ============================================================
-   Auto-initialization
-   ============================================================ */
-
-function detectLanguage() {
-  // 1. Check URL query parameter (?lang=zh-TW)
-  const params = new URLSearchParams(window.location.search);
-  const urlLang = params.get("lang");
-  if (urlLang && translations[urlLang]) return urlLang;
-
-  // 2. Check localStorage
-  const saved = localStorage.getItem("vovoci-lang");
-  if (saved && translations[saved]) return saved;
-
-  // 3. Check browser language
-  const browserLang = navigator.language || navigator.userLanguage || "en";
-  const supported = Object.keys(translations);
-
-  // Exact match
-  if (supported.includes(browserLang)) return browserLang;
-
-  // Prefix match (e.g. "zh-TW" from "zh-TW-u-...")
-  const prefix = browserLang.split("-").slice(0, 2).join("-");
-  if (supported.includes(prefix)) return prefix;
-
-  // Single prefix match (e.g. "ja" from "ja-JP")
-  const single = browserLang.split("-")[0];
-  if (supported.includes(single)) return single;
-
-  return "en";
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  initLangSwitcher();
-  const lang = detectLanguage();
-  applyLanguage(lang);
-});

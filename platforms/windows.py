@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import os
 import threading
 import time
@@ -19,31 +20,73 @@ except Exception:
     pystray = None
 
 
-# The left and right keys share a scan code, so the keyboard library reports both.
-_OTHER_SIDE_NAMES = {
-    "right alt": {"alt", "left alt", "left menu"},
-    "right ctrl": {"ctrl", "left ctrl", "left control"},
-}
-_NUMPAD_TWINS = {"end", "left", "right"}
 _VIRTUAL_KEYS = {
     "left shift": 0xA0,
     "right shift": 0xA1,
+    "left ctrl": 0xA2,
     "right ctrl": 0xA3,
+    "left alt": 0xA4,
     "right alt": 0xA5,
     "end": 0x23,
+    "left": 0x25,
+    "right": 0x27,
 }
+_SHOW_WINDOW_EVENT = "Local\\VOVOCI_SHOW_WINDOW"
 
 
-def _is_selected_hotkey_event(main_hotkey: str, event: object | None) -> bool:
-    name = str(getattr(event, "name", "") or "").lower()
-    if name in _OTHER_SIDE_NAMES.get(main_hotkey, ()):
-        return False
-    return not (main_hotkey in _NUMPAD_TWINS and getattr(event, "is_keypad", False))
+def _is_key_down(virtual_key: int) -> bool:
+    import ctypes
+
+    return bool(ctypes.windll.user32.GetAsyncKeyState(virtual_key) & 0x8000)
+
+
+class _HotkeyWatcher:
+    """Watch one key by reading its state.
+
+    Windows silently removes low-level keyboard hooks when the app is busy, which left the
+    hotkey dead until a restart. Reading the key state cannot be removed, and it tells the
+    left and right modifier keys apart.
+    """
+
+    POLL_SECONDS = 0.012
+
+    def __init__(self, virtual_key: int, on_press: Callable, on_release: Callable) -> None:
+        self._virtual_key = virtual_key
+        self._on_press = on_press
+        self._on_release = on_release
+        self._stop = threading.Event()
+        self.thread = threading.Thread(target=self._run, name="vovoci-hotkey", daemon=True)
+
+    def start(self) -> None:
+        self.thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+
+    def alive(self) -> bool:
+        return self.thread.is_alive() and not self._stop.is_set()
+
+    def _run(self) -> None:
+        was_down = _is_key_down(self._virtual_key)
+        while not self._stop.wait(self.POLL_SECONDS):
+            is_down = _is_key_down(self._virtual_key)
+            if is_down == was_down:
+                continue
+            was_down = is_down
+            try:
+                (self._on_press if is_down else self._on_release)(None)
+            except Exception:
+                logging.getLogger("vovoci").exception("Hotkey callback failed")
 
 
 class WindowsPlatformAdapter(PlatformAdapter):
+    _show_window_event = None
+
     def hotkeys_available(self) -> bool:
-        return keyboard is not None
+        return True
+
+    def hotkey_needs_refresh(self) -> bool:
+        return False
 
     def register_hotkeys(
         self,
@@ -51,57 +94,67 @@ class WindowsPlatformAdapter(PlatformAdapter):
         on_press: Callable[[object | None], None],
         on_release: Callable[[object | None], None],
     ) -> Any:
-        if keyboard is None:
+        virtual_key = _VIRTUAL_KEYS.get(main_hotkey)
+        if virtual_key is None:
             return None
-
-        def handle_press(event: object | None) -> None:
-            if _is_selected_hotkey_event(main_hotkey, event):
-                on_press(event)
-
-        def handle_release(event: object | None) -> None:
-            if _is_selected_hotkey_event(main_hotkey, event):
-                on_release(event)
-
-        press_hook = keyboard.on_press_key(main_hotkey, handle_press, suppress=False)
-        release_hook = keyboard.on_release_key(main_hotkey, handle_release, suppress=False)
-        return (press_hook, release_hook)
+        watcher = _HotkeyWatcher(virtual_key, on_press, on_release)
+        watcher.start()
+        return watcher
 
     def unregister_hotkeys(self, binding: Any) -> None:
-        if keyboard is None or not binding:
-            return
-        press_hook = binding[0] if isinstance(binding, tuple) and len(binding) > 0 else None
-        release_hook = binding[1] if isinstance(binding, tuple) and len(binding) > 1 else None
-        if press_hook is not None:
-            try:
-                keyboard.unhook(press_hook)
-            except Exception:
-                pass
-        if release_hook is not None:
-            try:
-                keyboard.unhook(release_hook)
-            except Exception:
-                pass
+        if binding is not None:
+            binding.stop()
 
     def hotkey_binding_alive(self, binding: Any) -> bool:
-        if keyboard is None or not binding:
+        return binding is not None and binding.alive()
+
+    def set_dark_title_bar(self, hwnd: int, dark: bool) -> None:
+        try:
+            import ctypes
+
+            use_immersive_dark_mode = 20
+            value = ctypes.c_int(int(dark))
+            top = self.get_top_level_window_handle(hwnd)
+            ctypes.windll.dwmapi.DwmSetWindowAttribute(
+                ctypes.c_void_p(top), use_immersive_dark_mode, ctypes.byref(value), ctypes.sizeof(value)
+            )
+        except Exception:
+            pass
+
+    def second_launch_requested(self) -> bool:
+        try:
+            import ctypes
+
+            kernel32 = ctypes.WinDLL("kernel32")
+            if self._show_window_event is None:
+                kernel32.CreateEventW.restype = ctypes.c_void_p
+                self._show_window_event = kernel32.CreateEventW(None, False, False, _SHOW_WINDOW_EVENT)
+            wait_object_0 = 0
+            return kernel32.WaitForSingleObject(ctypes.c_void_p(self._show_window_event), 0) == wait_object_0
+        except Exception:
             return False
-        return True
+
+    def request_running_window(self) -> bool:
+        try:
+            import ctypes
+
+            kernel32 = ctypes.WinDLL("kernel32")
+            kernel32.OpenEventW.restype = ctypes.c_void_p
+            event_modify_state = 0x0002
+            handle = kernel32.OpenEventW(event_modify_state, False, _SHOW_WINDOW_EVENT)
+            if not handle:
+                return False
+            # Let the running instance take the foreground.
+            ctypes.windll.user32.AllowSetForegroundWindow(-1)
+            done = bool(kernel32.SetEvent(ctypes.c_void_p(handle)))
+            kernel32.CloseHandle(ctypes.c_void_p(handle))
+            return done
+        except Exception:
+            return False
 
     def is_modifier_pressed(self, modifier_hotkey: str) -> bool:
         virtual_key = _VIRTUAL_KEYS.get(modifier_hotkey)
-        if virtual_key is not None:
-            try:
-                import ctypes
-
-                return bool(ctypes.windll.user32.GetAsyncKeyState(virtual_key) & 0x8000)
-            except Exception:
-                pass
-        if keyboard is None:
-            return False
-        try:
-            return bool(keyboard.is_pressed(modifier_hotkey))
-        except Exception:
-            return False
+        return virtual_key is not None and _is_key_down(virtual_key)
 
     def paste_to_active_app(self, text: str, root: Any, target_hwnd: int = 0) -> bool:
         try:
@@ -397,9 +450,10 @@ class WindowsPlatformAdapter(PlatformAdapter):
 
     def open_system_settings(self, target: str) -> bool:
         target_key = (target or "").strip().lower()
-        if target_key == "microphone":
+        page = {"microphone": "privacy-microphone", "sound": "sound"}.get(target_key)
+        if page:
             try:
-                os.system("start ms-settings:privacy-microphone")
+                os.startfile(f"ms-settings:{page}")
                 return True
             except Exception:
                 return False

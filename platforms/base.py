@@ -35,6 +35,21 @@ class PlatformAdapter(ABC):
     def hotkey_binding_alive(self, binding: Any) -> bool:
         return binding is not None
 
+    def hotkey_needs_refresh(self) -> bool:
+        """Whether the hotkey hook can die silently and should be renewed regularly."""
+        return True
+
+    def set_dark_title_bar(self, hwnd: int, dark: bool) -> None:
+        """Match the window title bar to the theme where the system allows it."""
+
+    def second_launch_requested(self) -> bool:
+        """True once after another launch asked this instance to show its window."""
+        return False
+
+    def request_running_window(self) -> bool:
+        """Ask the running instance to show its window; False when that is not supported."""
+        return False
+
     @abstractmethod
     def is_modifier_pressed(self, modifier_hotkey: str) -> bool:
         raise NotImplementedError

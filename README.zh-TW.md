@@ -4,11 +4,13 @@
 
 # VOVOCI
 
-**說出你的想法，邊說邊打磨。**
+**隨口說，就能打出通順文字**
 
-自然說話，在目前使用的桌面應用程式中取得乾淨、潤飾過的文字 — 由本機 STT 與你選擇的 LLM 驅動。
+免費的桌面 AI 語音輸入工具。按住一個鍵，想到什麼說什麼，VOVOCI 會把條理清楚的文字直接打進你正在用的程式。
 
-[![Version](https://img.shields.io/badge/version-0.1.10-blue)](https://github.com/lovemage/vovoci/releases)
+![VOVOCI](./site/hero-zh.webp)
+
+[![Version](https://img.shields.io/badge/version-0.1.11-blue)](https://github.com/lovemage/vovoci/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green)](./LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4C8BF5)](https://github.com/lovemage/vovoci)
 [![Downloads](https://img.shields.io/github/downloads/lovemage/vovoci/total)](https://github.com/lovemage/vovoci/releases)
@@ -16,6 +18,21 @@
 Languages: [English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
 </div>
+
+## v0.1.11 新功能
+
+**你負責說，它負責整理。**
+
+- **整理得就跟你自己打的一樣** — 一口氣講了三件事，就分成三小段，重點放前面。只講一件事，就是通順的一句話。真的在列項目時，才會條列。
+- **認得你常用的專有名詞** — Seedance、Claude Code、DeepSeek、Cloudflare、Neon 等 90 多個產品與技術名稱已經內建，常見的誤聽（例如「cloud code」）也會自動改正。
+- **一眼就知道它在做什麼** — 桌面上的鸚鵡在聆聽時是橘圈，整理文字時是轉動的綠圈。點一下開始說話，點兩下打開視窗。
+- **有問題，先告訴你** — 沒有麥克風、沒有語音模型、沒填 API Key？開啟時和每三小時都會自動檢查，直接顯示在視窗上方，點一下就能處理。
+- **點一下就更新** — 有新版本時，視窗上方會出現提示。在 Windows 上點一下，就會自動下載、核對並重新開啟；macOS 與 Linux 會開啟下載頁。
+- **視窗更小，還有深色模式** — 視窗佔用的螢幕空間少了六成，深色模式一鍵切換。
+
+同時修正：Windows 錄音快捷鍵不再失去反應，模型搜尋也恢復顯示完整清單。
+
+![VOVOCI](./site/parrot-states-zh.webp)
 
 ## 為什麼要結構化語音？
 
@@ -42,13 +59,6 @@ graph LR
 |:---:|:---:|:---:|
 | 不用訂閱。你可以使用付費網路 LLM API、免費額度供應商，或本地 OpenAI-compatible 大模型服務；不強制接入付費的網路 API。 | 把內建 prompt 複製到你的 AI agent — 它會掃描你的程式碼庫並匯出詞彙表。匯入後，每次聽寫都能用正確的拼寫。 | 語音結束時可彈出檢視視窗：左側顯示原始輸入語言轉錄，右側顯示 AI 重組後的語意內容，方便貼上或複製前確認。 |
 
-## v0.1.10 新功能
-
-- **圓形鸚鵡按鈕** — 關閉視窗後，桌面會留下一隻會動的小鸚鵡。點一下開始或停止錄音，拖曳可移動，按右鍵隱藏。外圈變成橘色代表正在錄音。
-- **翻譯快捷鍵一定會翻譯** — 目標設為 `Follow Input` 時，過去會輸出未翻譯的文字，現在會翻成英文。修改設定後立即生效。
-- **必須思考的模型更快** — 改用最低思考重送，不再用完整思考。OpenRouter 上的 Gemini 3.8 Flash 實測從 6.9 秒縮短到 2.1 秒。
-- **Windows 修正** — 按左 Alt、左 Ctrl 不會再觸發右 Alt、右 Ctrl 的錄音熱鍵。缺少 API Key 或模型時，會直接貼上你說的原文，不會遺失。
-
 ## 快速開始
 
 ### Linux 備註
@@ -60,9 +70,9 @@ graph LR
 
 | 平台 | 檔案 | Release | 使用方式 |
 |:---|:---|:---|:---|
-| Windows | `VOVOCI-portable-0.1.10.zip` 或 `VOVOCI-Setup-0.1.10.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 解壓 ZIP 並執行首次啟動程式，或直接執行安裝程式。 |
-| macOS | `VOVOCI-macOS-0.1.10-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 將 `VOVOCI.app` 拖到 `Applications`；若 Gatekeeper 擋住，請右鍵選擇「打開」。 |
-| Linux x86_64 | `VOVOCI-Linux-0.1.10-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 解壓後執行 `VOVOCI/VOVOCI`；桌面環境可能仍需安裝輸入輔助工具。 |
+| Windows | `VOVOCI-portable-0.1.11.zip` 或 `VOVOCI-Setup-0.1.11.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 解壓 ZIP 並執行首次啟動程式，或直接執行安裝程式。 |
+| macOS | `VOVOCI-macOS-0.1.11-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 將 `VOVOCI.app` 拖到 `Applications`；若 Gatekeeper 擋住，請右鍵選擇「打開」。 |
+| Linux x86_64 | `VOVOCI-Linux-0.1.11-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 解壓後執行 `VOVOCI/VOVOCI`；桌面環境可能仍需安裝輸入輔助工具。 |
 
 ### 維護者發佈流程
 
@@ -70,13 +80,13 @@ graph LR
 
 1. 將 source 變更 commit 並 push 到 `lovemage/vovoci`，必須包含 `site/` 與全部語言 README。
 2. 推送到 `main` 且變更 `site/` 時，`site-deploy` workflow 會把 `site/` 部署到 Cloudflare Worker `vovoci`（靜態資源，設定在 `wrangler.jsonc`），也就是 `https://vovoci.com`。需要在 repo secrets 設定 `CLOUDFLARE_API_TOKEN` 與 `CLOUDFLARE_ACCOUNT_ID`；手動部署可在專案根目錄執行 `npx wrangler@4 deploy`。
-3. 推送對應版本 tag（例如 `v0.1.10`），或手動執行 `release` workflow 並填入 `release_version=0.1.10`。
+3. 推送對應版本 tag（例如 `v0.1.11`），或手動執行 `release` workflow 並填入 `release_version=0.1.11`。
 4. Workflow 會檢查 `APP_VERSION`、執行測試、編譯三個平台，並發佈到 `lovemage/vovoci` Releases。
 5. 確認 Release 內含 Windows 安裝程式與免安裝 ZIP、macOS DMG、Linux x86_64 壓縮檔，再確認 `https://vovoci.com` 已顯示最新網站。
 
 ### 免安裝版（推薦）
 
-1. 從 [Releases](https://github.com/lovemage/vovoci/releases/latest) 下載 `VOVOCI-portable-0.1.10.zip`
+1. 從 [Releases](https://github.com/lovemage/vovoci/releases/latest) 下載 `VOVOCI-portable-0.1.11.zip`
 2. 解壓縮後執行 `Run-VOVOCI-First-Time.cmd`
 3. 啟動 `VOVOCI.exe`
 
@@ -102,7 +112,7 @@ VOVOCI 內建支援六個 LLM 供應商，也支援本機 OpenAI-compatible 模�
 
 ## 應用程式截圖
 
-![VOVOCI App Screenshot](./docs/images/app-screenshot.png)
+![VOVOCI App Screenshot](./docs/images/app-screenshot.zh.png)
 
 <div align="center">
 

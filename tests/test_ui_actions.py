@@ -25,6 +25,7 @@ class UiActionTests(unittest.TestCase):
         app._animate_save_button = lambda button, key: animations.append((button, key))
         app._set_workspace_settings_collapsed = lambda collapsed: collapses.append(collapsed)
 
+        app._check_api_key_alert = lambda: None
         app._save_config_with_feedback()
 
         self.assertEqual(saves, [True])
@@ -37,16 +38,26 @@ class UiActionTests(unittest.TestCase):
         actions = []
         app._is_recording = False
         app._is_transcribing = False
+        app._is_refining = False
         app._floating_button_preferred_hwnd = 42
+        app._t = lambda key: key
+        app._notify = lambda message, seconds=4: actions.append(("notify", message))
+        app._animate_floating_button = lambda: None
         app._start_recording_if_needed = lambda *, preferred_paste_hwnd=0: actions.append(("start", preferred_paste_hwnd))
         app._stop_recording_if_needed = lambda: actions.append(("stop", None))
-        app._cancel_active_audio_pipeline = lambda reason: actions.append(("cancel", reason))
 
         app._toggle_floating_button_recording()
         app._is_recording = True
         app._toggle_floating_button_recording()
 
         self.assertEqual(actions, [("start", 42), ("stop", None)])
+
+        # A click while the model is working must not throw the running job away.
+        actions.clear()
+        app._is_recording = False
+        app._is_refining = True
+        app._toggle_floating_button_recording()
+        self.assertEqual(actions, [("notify", "notice_busy")])
 
     def test_effective_prompt_preserves_sentence_type_and_limits_lists(self) -> None:
         app = RefineApp.__new__(RefineApp)
@@ -55,12 +66,12 @@ class UiActionTests(unittest.TestCase):
 
         prompt = json.loads(app._build_effective_system_prompt())
         rules = " ".join(prompt["non_negotiable_output_rules"]).lower()
-        output_policy = " ".join(prompt["output_policy"]).lower()
 
         self.assertIn("questions remain questions", rules)
         self.assertIn("statements remain statements", rules)
-        self.assertIn("single intent", output_policy)
-        self.assertIn("never turn a single task or idea into a list", output_policy)
+        self.assertIn("single intent", rules)
+        self.assertIn("never turn a single task or idea into a list", rules)
+        self.assertIn("Seedance", prompt["custom_vocabulary_rules"]["known_names"])
 
 
 if __name__ == "__main__":

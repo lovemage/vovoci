@@ -378,7 +378,9 @@ class LinuxPlatformAdapter(PlatformAdapter):
         target_key = (target or "").strip().lower()
         # Best-effort desktop-agnostic settings paths.
         candidates: list[list[str]] = []
-        if target_key == "microphone":
+        if target_key == "sound":
+            candidates.extend([["gnome-control-center", "sound"], ["pavucontrol"]])
+        elif target_key == "microphone":
             candidates.extend(
                 [
                     ["gnome-control-center", "privacy", "microphone"],

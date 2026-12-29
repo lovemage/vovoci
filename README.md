@@ -4,11 +4,13 @@
 
 # VOVOCI
 
-**Voice Your Thoughts. Refine as You Go.**
+**Say it messy. Get it clean.**
 
-Speak naturally and get clean, refined text in your active desktop app — powered by local STT and your choice of LLM.
+Free AI voice typing for your desktop. Hold a key, talk the way you think, and VOVOCI types clear, organised text into the app you are using.
 
-[![Version](https://img.shields.io/badge/version-0.1.10-blue)](https://github.com/lovemage/vovoci/releases)
+![VOVOCI](./site/hero-en.webp)
+
+[![Version](https://img.shields.io/badge/version-0.1.11-blue)](https://github.com/lovemage/vovoci/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green)](./LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4C8BF5)](https://github.com/lovemage/vovoci)
 [![Downloads](https://img.shields.io/github/downloads/lovemage/vovoci/total)](https://github.com/lovemage/vovoci/releases)
@@ -16,6 +18,21 @@ Speak naturally and get clean, refined text in your active desktop app — power
 Languages: [English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
 </div>
+
+## What’s new in v0.1.11
+
+**You talk. It tidies up. You keep working.**
+
+- **Writes the way you would** — Ramble across three topics and get three short paragraphs, main point first. A single thought stays a sentence. Lists appear only when you really listed things.
+- **Knows the names you use** — Seedance, Claude Code, DeepSeek, Cloudflare, Neon: more than 90 product and tech names are built in, and common mishearings such as “cloud code” are corrected for you.
+- **See what it is doing** — The desktop parrot shows an orange ring while it listens and a turning green ring while it writes. Click to talk, double-click to open the window.
+- **Finds problems before you do** — No microphone, no speech model, no API key? VOVOCI checks at startup and every three hours, tells you at the top of the window, and one click takes you to the fix.
+- **Updates in one click** — A new version shows up as a banner. On Windows, click it: VOVOCI downloads the update, verifies it, and reopens. On macOS and Linux it opens the download page.
+- **Smaller window, dark mode** — The window takes 60% less screen space, and dark mode is one click away.
+
+Also fixed: the recording hotkey on Windows no longer stops responding, and model search shows the full list again.
+
+![VOVOCI](./site/parrot-states-en.webp)
 
 ## Why Structured Voice?
 
@@ -42,13 +59,6 @@ graph LR
 |:---:|:---:|:---:|
 | No subscription. You can use paid online LLM APIs, free-tier providers, or a local OpenAI-compatible model server. Paid network APIs are not required. | Copy a built-in prompt into your AI agent — it scans your codebase and exports a vocabulary table. Import it, and every dictation uses the right spelling. | When speech ends, VOVOCI can show a pop-up review window: the original transcript appears on the left, and the AI-restructured semantic output appears on the right before you paste or copy it. |
 
-## New in v0.1.10
-
-- **Round parrot button** — closing the window now leaves a small animated parrot on the desktop. Click to start or stop recording, drag to move, right-click to hide. An orange ring means it is recording.
-- **Translate hotkey always translates** — with the target set to `Follow Input` it used to return untranslated text; it now translates into English. Settings changes apply immediately.
-- **Faster on models that must think** — these are retried with minimal thinking instead of full thinking. Gemini 3.8 Flash via OpenRouter went from 6.9 to 2.1 seconds in our test.
-- **Fixed on Windows** — Left Alt and Left Ctrl no longer trigger the Right Alt and Right Ctrl recording hotkeys. If the API key or model is missing, your dictated text is pasted as-is instead of being lost.
-
 ## Quick Start
 
 ### Linux Note
@@ -60,9 +70,9 @@ graph LR
 
 | Platform | Package | Release | How to use |
 |:---|:---|:---|:---|
-| Windows | `VOVOCI-portable-0.1.10.zip` or `VOVOCI-Setup-0.1.10.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | Extract the ZIP and run `Run-VOVOCI-First-Time.cmd`, or launch the installer. |
-| macOS | `VOVOCI-macOS-0.1.10-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | Move `VOVOCI.app` to `Applications`, then right-click `Open` if Gatekeeper warns. |
-| Linux x86_64 | `VOVOCI-Linux-0.1.10-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | Extract the archive and run `VOVOCI/VOVOCI`; desktop input helpers may still be required. |
+| Windows | `VOVOCI-portable-0.1.11.zip` or `VOVOCI-Setup-0.1.11.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | Extract the ZIP and run `Run-VOVOCI-First-Time.cmd`, or launch the installer. |
+| macOS | `VOVOCI-macOS-0.1.11-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | Move `VOVOCI.app` to `Applications`, then right-click `Open` if Gatekeeper warns. |
+| Linux x86_64 | `VOVOCI-Linux-0.1.11-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | Extract the archive and run `VOVOCI/VOVOCI`; desktop input helpers may still be required. |
 
 ### Maintainer Release Workflow
 
@@ -70,13 +80,13 @@ Use this flow when local changes are ready to update the remote release and webs
 
 1. Commit and push the source changes to `lovemage/vovoci`, including `site/` and all README language files.
 2. Pushing `site/` changes to `main` runs the `site-deploy` workflow, which deploys `site/` to the `vovoci` Cloudflare Worker (static assets, configured in `wrangler.jsonc`) behind `https://vovoci.com`. It needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets; to deploy by hand, run `npx wrangler@4 deploy` from the repository root.
-3. Push a matching version tag such as `v0.1.10`, or manually dispatch the `release` workflow with `release_version=0.1.10`.
+3. Push a matching version tag such as `v0.1.11`, or manually dispatch the `release` workflow with `release_version=0.1.11`.
 4. The workflow validates `APP_VERSION`, runs tests, builds all three platforms, and publishes the assets to `lovemage/vovoci` Releases.
 5. Confirm the Release contains the Windows installer/portable ZIP, macOS DMG, and Linux x86_64 archive, then check that `https://vovoci.com` shows the latest static site.
 
 ### Portable (Recommended)
 
-1. Download `VOVOCI-portable-0.1.10.zip` from [Releases](https://github.com/lovemage/vovoci/releases/latest)
+1. Download `VOVOCI-portable-0.1.11.zip` from [Releases](https://github.com/lovemage/vovoci/releases/latest)
 2. Extract and run `Run-VOVOCI-First-Time.cmd`
 3. Launch `VOVOCI.exe`
 

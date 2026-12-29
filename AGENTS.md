@@ -43,3 +43,8 @@ Use short imperative subjects with the established prefixes: `feat:`, `fix:`, `d
 ## Security & Configuration Tips
 
 API keys and local settings belong in `config.json` or environment-specific configuration and must never be committed. Treat `models/`, `build/`, `dist/`, and `release/` as generated output; inspect release contents before publishing.
+
+## Website & Release Notes
+
+- Edit website text in `scripts/site-i18n.mjs` and layout in `site/index.html`, then run `node scripts/build-site.mjs`. It writes one page per language, the SEO tags, and `site/sitemap.xml`; do not edit `site/<lang>/index.html` by hand.
+- Each release needs `docs/releases/v<version>.md`; the `release` workflow publishes it as the release description.

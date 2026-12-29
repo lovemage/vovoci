@@ -20,7 +20,8 @@
 ## Text Refinement
 
 After transcription, the text can be optionally refined using your selected LLM provider:
-- Corrects spelling and grammar.
+- Corrects spelling and grammar, and the names of common products and tools.
+- Groups what you said by topic, main point first. Lists appear only when you listed things.
 - Improves clarity and flow.
 - Preserves the original meaning.
 - Respects custom vocabulary mappings.
@@ -32,13 +33,24 @@ Enable **Auto Paste to Active Window** to automatically insert refined text into
 ## Floating Button
 
 Closing the main window keeps VOVOCI in the tray and shows a round parrot button on the desktop:
-- **Click:** start or stop recording. The ring turns orange while recording.
+- **Click:** start or stop recording. The ring is orange while recording and a turning green ring while it transcribes, refines, or translates.
+- **Double-click:** open the main window.
 - **Drag:** move the button.
 - **Right-click:** hide it. Bring it back with **Show Button** in the tray menu.
 
 ## Translate Hotkey
 
 Enable it in Settings → Translate, then hold the translate key (default Right Shift) at any point while recording. The result is translated into the target language. **Follow Input** translates into English.
+
+## Alerts and Updates
+
+VOVOCI checks the speech model, microphone, API key, and new versions at startup and every three hours. Anything that needs attention appears as a banner at the top of the window; click it to fix it, or × to hide it.
+
+When a new version is available on Windows, clicking the banner downloads it, verifies its checksum, and restarts VOVOCI. On macOS and Linux it opens the download page.
+
+## Dark Mode
+
+Click ☾ / ☀ at the top of the window.
 
 ## Recording Overlay
 

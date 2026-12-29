@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "0.1.10",
+    [string]$Version = "0.1.11",
     [string]$PythonPath = "",
     [switch]$SkipInstaller,
     [switch]$Sign,
@@ -107,6 +107,12 @@ Write-Host "==> Building executable bundle (PyInstaller)"
 $DistAppExe = Join-Path $ProjectRoot "dist\VOVOCI\VOVOCI.exe"
 if (!(Test-Path $DistAppExe)) {
     throw "Build failed: $DistAppExe not found."
+}
+
+Write-Host "==> Checking that the packaged app can start its HTTPS and speech parts"
+$SelfTest = Start-Process -FilePath $DistAppExe -ArgumentList "--self-test" -Wait -PassThru
+if ($SelfTest.ExitCode -ne 0) {
+    throw "The packaged app failed its self-test. Build with a standard Python from python.org."
 }
 
 if ($SkipInstaller) {
