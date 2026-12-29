@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VENV_DIR="${ROOT_DIR}/.venv-build"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 CLEAN=1
-VERSION="${APP_VERSION:-0.1.9}"
+VERSION="${APP_VERSION:-0.1.10}"
 
 usage() {
   cat <<'EOF'
@@ -85,10 +85,11 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_all
 
 source_root = Path(os.environ["SOURCE_DIR"]).resolve()
-app_version = os.environ.get("APP_VERSION", "0.1.9")
+app_version = os.environ.get("APP_VERSION", "0.1.10")
 
 datas = [
     (str(source_root / "logo.png"), "."),
+    (str(source_root / "floating_parrot.webp"), "."),
     (str(source_root / "github.png"), "."),
     (str(source_root / "README.md"), "."),
     (str(source_root / "LICENSE"), "."),

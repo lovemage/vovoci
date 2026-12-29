@@ -29,6 +29,17 @@ After transcription, the text can be optionally refined using your selected LLM 
 
 Enable **Auto Paste to Active Window** to automatically insert refined text into the currently focused text field without manual copy-paste.
 
+## Floating Button
+
+Closing the main window keeps VOVOCI in the tray and shows a round parrot button on the desktop:
+- **Click:** start or stop recording. The ring turns orange while recording.
+- **Drag:** move the button.
+- **Right-click:** hide it. Bring it back with **Show Button** in the tray menu.
+
+## Translate Hotkey
+
+Enable it in Settings → Translate, then hold the translate key (default Right Shift) at any point while recording. The result is translated into the target language. **Follow Input** translates into English.
+
 ## Recording Overlay
 
 Choose where the recording indicator appears during push-to-talk:

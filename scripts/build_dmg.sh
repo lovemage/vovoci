@@ -71,7 +71,7 @@ if [[ -z "${VERSION}" ]]; then
   fi
 fi
 if [[ -z "${VERSION}" ]]; then
-  VERSION="0.1.9"
+  VERSION="0.1.10"
 fi
 
 mkdir -p "${RELEASE_DIR}"

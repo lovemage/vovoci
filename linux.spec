@@ -4,6 +4,7 @@ from PyInstaller.utils.hooks import collect_all
 
 datas = [
     ("logo.png", "."),
+    ("floating_parrot.webp", "."),
     ("github.png", "."),
     ("README.md", "."),
     ("LICENSE", "."),
