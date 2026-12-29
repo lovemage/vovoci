@@ -20,11 +20,11 @@ const translations = {
     "hero.title": "Your Structured Secretary for<br>Vibecoding and Real Conversation.",
     "hero.sub": "VOVOCI is built for fast idea-to-text workflows: coding thoughts, daily notes, social media drafts, and everyday chat. Speak naturally, let VOVOCI structure your meaning, then send clean output to the app you're already using.",
     "hero.small": "One voice workflow. Many scenarios. Available for Windows, macOS, and Linux.",
-    "release.kicker": "New in v0.1.9",
-    "release.title": "Refi in about a second.",
-    "release.body": "VOVOCI now turns off model thinking for refinement on OpenRouter and Google Gemini. Reasoning models such as DeepSeek V4 Flash go from roughly 4–14 seconds to about 1 second, with the same cleanup quality.",
-    "release.local": "v0.1.9 also keeps the model you picked: custom or alias model IDs are no longer reset on startup. Models that require reasoning are retried automatically.",
-    "hero.download": "Download v0.1.9",
+    "release.kicker": "New in v0.1.10",
+    "release.title": "A talking parrot on your desktop.",
+    "release.body": "Close the window and VOVOCI stays as a small round parrot. Click it to start or stop dictating, drag it anywhere, and right-click to hide it. An orange ring shows when it is listening.",
+    "release.local": "The translate hotkey now always translates, and models that must think run with minimal thinking: Gemini 3.8 Flash went from about 7 seconds to 2 in our test. On Windows, Left Alt no longer starts a Right Alt recording.",
+    "hero.download": "Download v0.1.10",
     "hero.github": "View on GitHub",
 
     // How It Works
@@ -149,7 +149,7 @@ const translations = {
     "faq.q5": "Will the LLM API cost me money?",
     "faq.a5": "Depends on the provider. NVIDIA NIM offers free-tier endpoints, OpenRouter has low-cost pay-per-token options, Google Gemini has a free tier, and Local Model uses your own server. VOVOCI doesn't add any fees on top.",
     "faq.q6": "Which desktop platforms are supported?",
-    "faq.a6": "VOVOCI v0.1.9 publishes Windows, macOS, and Linux x86_64 packages. Some Linux desktops may require input helpers such as xdotool or wtype.",
+    "faq.a6": "VOVOCI v0.1.10 publishes Windows, macOS, and Linux x86_64 packages. Some Linux desktops may require input helpers such as xdotool or wtype.",
 
     // Footer
     "footer.desc": "Built by oceanads.org — open source, no strings attached.",
@@ -176,11 +176,11 @@ const translations = {
     "hero.title": "你的結構化語音秘書，<br>專為 Vibecoding 與日常對話而生。",
     "hero.sub": "VOVOCI 為快速「想法轉文字」工作流程而設計：程式開發構思、每日筆記、社群媒體草稿、日常溝通皆適用。自然地說話，讓 VOVOCI 整理你的語意，再將乾淨的輸出傳送到你正在使用的應用程式。",
     "hero.small": "一套語音工作流程，多種使用情境，支援 Windows、macOS 與 Linux。",
-    "release.kicker": "v0.1.9 新功能",
-    "release.title": "Refi 只要約一秒。",
-    "release.body": "在 OpenRouter 與 Google Gemini 上 Refi 時，VOVOCI 會自動關閉模型的思考模式。DeepSeek V4 Flash 等推理模型從約 4–14 秒縮短到約 1 秒，整理品質不變。",
-    "release.local": "v0.1.9 也會記住你選的模型：自訂或別名模型 ID 啟動時不會再被重設。必須開啟思考的模型會自動改用預設設定重送。",
-    "hero.download": "下載 v0.1.9",
+    "release.kicker": "v0.1.10 新功能",
+    "release.title": "會說話的鸚鵡，待在你的桌面。",
+    "release.body": "關閉視窗後，VOVOCI 會變成一隻圓形小鸚鵡。點一下開始或停止錄音，可以拖到任何位置，按右鍵就能隱藏。外圈變成橘色代表正在聆聽。",
+    "release.local": "翻譯快捷鍵現在一定會翻譯；無法關閉思考的模型會改用最低思考，Gemini 3.8 Flash 實測從約 7 秒縮短到 2 秒。Windows 上按左 Alt 也不會再誤觸右 Alt 錄音。",
+    "hero.download": "下載 v0.1.10",
     "hero.github": "在 GitHub 查看",
 
     // How It Works
@@ -305,7 +305,7 @@ const translations = {
     "faq.q5": "LLM API 會產生費用嗎？",
     "faq.a5": "取決於供應商。NVIDIA NIM 提供免費端點，OpenRouter 有低成本按 token 計費選項，Google Gemini 有免費方案，Local Model 則使用你自己的本機服務。VOVOCI 不收取任何額外費用。",
     "faq.q6": "支援哪些桌面平台？",
-    "faq.a6": "VOVOCI v0.1.9 提供 Windows、macOS 與 Linux x86_64 發佈檔案。部分 Linux 桌面環境可能需要 xdotool 或 wtype 等輸入輔助工具。",
+    "faq.a6": "VOVOCI v0.1.10 提供 Windows、macOS 與 Linux x86_64 發佈檔案。部分 Linux 桌面環境可能需要 xdotool 或 wtype 等輸入輔助工具。",
 
     // Footer
     "footer.desc": "由 oceanads.org 打造——開源，無附帶條件。",
@@ -332,11 +332,11 @@ const translations = {
     "hero.title": "바이브코딩과 일상 대화를 위한<br>구조화된 음성 비서.",
     "hero.sub": "VOVOCI는 빠른 아이디어-텍스트 변환 워크플로를 위해 설계되었습니다: 코딩 구상, 일일 메모, 소셜 미디어 초안, 일상 대화까지. 자연스럽게 말하면 VOVOCI가 의미를 구조화하여 현재 사용 중인 앱으로 깔끔한 결과물을 전달합니다.",
     "hero.small": "하나의 음성 워크플로. 다양한 시나리오. Windows, macOS, Linux를 지원합니다.",
-    "release.kicker": "v0.1.9 새로운 기능",
-    "release.title": "약 1초 만에 끝나는 Refi.",
-    "release.body": "OpenRouter와 Google Gemini에서 Refi를 실행할 때 VOVOCI가 모델의 사고 모드를 자동으로 끕니다. DeepSeek V4 Flash 같은 추론 모델은 약 4–14초에서 약 1초로 줄어들며 정리 품질은 같습니다.",
-    "release.local": "v0.1.9는 선택한 모델도 유지합니다. 사용자 지정 또는 별칭 모델 ID가 시작 시 재설정되지 않습니다. 사고가 필수인 모델은 기본 설정으로 자동 재전송됩니다.",
-    "hero.download": "v0.1.9 다운로드",
+    "release.kicker": "v0.1.10 새로운 기능",
+    "release.title": "바탕화면에서 말하는 앵무새.",
+    "release.body": "창을 닫으면 VOVOCI가 작고 둥근 앵무새로 남습니다. 클릭해 녹음을 시작하거나 멈추고, 원하는 곳으로 드래그하고, 오른쪽 클릭으로 숨길 수 있습니다. 주황색 테두리는 듣고 있다는 표시입니다.",
+    "release.local": "번역 단축키가 이제 항상 번역합니다. 사고를 끌 수 없는 모델은 최소 사고로 실행되어, 테스트에서 Gemini 3.8 Flash가 약 7초에서 2초로 줄었습니다. Windows에서 왼쪽 Alt가 오른쪽 Alt 녹음을 시작하던 문제도 해결했습니다.",
+    "hero.download": "v0.1.10 다운로드",
     "hero.github": "GitHub에서 보기",
 
     // How It Works
@@ -461,7 +461,7 @@ const translations = {
     "faq.q5": "LLM API 비용이 발생하나요?",
     "faq.a5": "제공업체에 따라 다릅니다. NVIDIA NIM은 무료 티어 엔드포인트를 제공하고, OpenRouter는 저렴한 토큰당 결제 옵션이 있으며, Google Gemini에는 무료 티어가 있고, Local Model은 자체 서버를 사용합니다. VOVOCI는 추가 수수료를 부과하지 않습니다.",
     "faq.q6": "어떤 데스크톱 플랫폼을 지원하나요?",
-    "faq.a6": "VOVOCI v0.1.9은 Windows, macOS, Linux x86_64 패키지를 제공합니다. 일부 Linux 데스크톱은 xdotool 또는 wtype 같은 입력 보조 도구가 필요할 수 있습니다.",
+    "faq.a6": "VOVOCI v0.1.10은 Windows, macOS, Linux x86_64 패키지를 제공합니다. 일부 Linux 데스크톱은 xdotool 또는 wtype 같은 입력 보조 도구가 필요할 수 있습니다.",
 
     // Footer
     "footer.desc": "oceanads.org가 제작 — 오픈 소스, 아무 조건 없음.",
@@ -488,11 +488,11 @@ const translations = {
     "hero.title": "バイブコーディングと日常会話のための<br>構造化された音声秘書。",
     "hero.sub": "VOVOCIは、アイデアをテキストに変換する高速ワークフロー向けに設計されています：コーディングの構想、日々のメモ、SNS投稿の下書き、日常会話まで。自然に話すだけで、VOVOCIが意味を構造化し、使用中のアプリに整ったテキストを送ります。",
     "hero.small": "ひとつの音声ワークフロー。多様なシナリオ。Windows、macOS、Linux に対応します。",
-    "release.kicker": "v0.1.9 の新機能",
-    "release.title": "Refi が約 1 秒に。",
-    "release.body": "OpenRouter と Google Gemini で Refi を行う際、VOVOCI はモデルの思考モードを自動的に無効化します。DeepSeek V4 Flash などの推論モデルは約 4–14 秒から約 1 秒に短縮され、整形品質は変わりません。",
-    "release.local": "v0.1.9 では選んだモデルも保持されます。カスタムやエイリアスのモデル ID が起動時にリセットされません。思考が必須のモデルは既定の設定で自動的に再送されます。",
-    "hero.download": "v0.1.9 をダウンロード",
+    "release.kicker": "v0.1.10 の新機能",
+    "release.title": "デスクトップで話すオウム。",
+    "release.body": "ウィンドウを閉じると、VOVOCI は小さな丸いオウムになります。クリックで録音を開始・停止、ドラッグで移動、右クリックで非表示にできます。オレンジ色の輪は聞き取り中の合図です。",
+    "release.local": "翻訳ホットキーは必ず翻訳するようになりました。思考を無効にできないモデルは最小の思考で動作し、テストでは Gemini 3.8 Flash が約 7 秒から 2 秒に短縮されました。Windows で左 Alt が右 Alt の録音を始める問題も修正しました。",
+    "hero.download": "v0.1.10 をダウンロード",
     "hero.github": "GitHubで見る",
 
     // How It Works
@@ -617,7 +617,7 @@ const translations = {
     "faq.q5": "LLM APIに費用はかかりますか？",
     "faq.a5": "プロバイダーによって異なります。NVIDIA NIMは無料ティアのエンドポイントを提供し、OpenRouterには低コストのトークン課金オプションがあり、Google Geminiには無料ティアがあります。Local Model は自分のサーバーを使います。VOVOCIは追加料金を一切請求しません。",
     "faq.q6": "どのデスクトッププラットフォームに対応しますか？",
-    "faq.a6": "VOVOCI v0.1.9 は Windows、macOS、Linux x86_64 パッケージを提供します。一部の Linux デスクトップでは xdotool や wtype などの入力補助ツールが必要です。",
+    "faq.a6": "VOVOCI v0.1.10 は Windows、macOS、Linux x86_64 パッケージを提供します。一部の Linux デスクトップでは xdotool や wtype などの入力補助ツールが必要です。",
 
     // Footer
     "footer.desc": "oceanads.orgが構築 — オープンソース、制限なし。",
@@ -644,11 +644,11 @@ const translations = {
     "hero.title": "เลขาฯ เสียงที่มีโครงสร้างสำหรับ<br>Vibecoding และการสนทนาจริง",
     "hero.sub": "VOVOCI ออกแบบมาสำหรับเวิร์กโฟลว์แปลงความคิดเป็นข้อความที่รวดเร็ว: ความคิดด้านการเขียนโค้ด บันทึกประจำวัน ร่างโซเชียลมีเดีย และการสนทนาประจำวัน พูดตามธรรมชาติ ให้ VOVOCI จัดโครงสร้างความหมาย แล้วส่งผลลัพธ์ที่สะอาดไปยังแอปที่คุณใช้อยู่",
     "hero.small": "เวิร์กโฟลว์เสียงเดียว หลากสถานการณ์ รองรับ Windows, macOS และ Linux",
-    "release.kicker": "ใหม่ใน v0.1.9",
-    "release.title": "Refi เสร็จในราวหนึ่งวินาที",
-    "release.body": "VOVOCI จะปิดโหมดการคิดของโมเดลโดยอัตโนมัติเมื่อ Refi บน OpenRouter และ Google Gemini โมเดลเชิงเหตุผลอย่าง DeepSeek V4 Flash ลดเวลาจากราว 4–14 วินาทีเหลือประมาณ 1 วินาที โดยคุณภาพการเรียบเรียงเท่าเดิม",
-    "release.local": "v0.1.9 ยังจดจำโมเดลที่คุณเลือก รหัสโมเดลแบบกำหนดเองหรือแบบนามแฝงจะไม่ถูกรีเซ็ตเมื่อเปิดแอป โมเดลที่จำเป็นต้องใช้การคิดจะถูกส่งซ้ำด้วยค่าเริ่มต้นโดยอัตโนมัติ",
-    "hero.download": "ดาวน์โหลด v0.1.9",
+    "release.kicker": "ใหม่ใน v0.1.10",
+    "release.title": "นกแก้วพูดได้บนเดสก์ท็อปของคุณ",
+    "release.body": "เมื่อปิดหน้าต่าง VOVOCI จะกลายเป็นนกแก้ววงกลมเล็ก ๆ คลิกเพื่อเริ่มหรือหยุดบันทึกเสียง ลากไปวางที่ใดก็ได้ และคลิกขวาเพื่อซ่อน วงแหวนสีส้มแสดงว่ากำลังฟังอยู่",
+    "release.local": "ปุ่มลัดแปลภาษาจะแปลทุกครั้งแล้ว ส่วนโมเดลที่ปิดการคิดไม่ได้จะใช้การคิดขั้นต่ำ ในการทดสอบ Gemini 3.8 Flash ลดจากราว 7 วินาทีเหลือ 2 วินาที และบน Windows ปุ่ม Alt ซ้ายจะไม่เริ่มบันทึกแทน Alt ขวาอีก",
+    "hero.download": "ดาวน์โหลด v0.1.10",
     "hero.github": "ดูบน GitHub",
 
     // How It Works
@@ -773,7 +773,7 @@ const translations = {
     "faq.q5": "API ของ LLM จะมีค่าใช้จ่ายหรือไม่?",
     "faq.a5": "ขึ้นอยู่กับผู้ให้บริการ NVIDIA NIM มี endpoint ระดับฟรี OpenRouter มีตัวเลือกจ่ายตาม token ที่ต้นทุนต่ำ Google Gemini มีระดับฟรี และ Local Model ใช้เซิร์ฟเวอร์ของคุณเอง VOVOCI ไม่เพิ่มค่าธรรมเนียมใดๆ",
     "faq.q6": "รองรับแพลตฟอร์มเดสก์ท็อปใดบ้าง?",
-    "faq.a6": "VOVOCI v0.1.9 มีแพ็กเกจสำหรับ Windows, macOS และ Linux x86_64 เดสก์ท็อป Linux บางแบบอาจต้องใช้เครื่องมือช่วยป้อนข้อมูล เช่น xdotool หรือ wtype",
+    "faq.a6": "VOVOCI v0.1.10 มีแพ็กเกจสำหรับ Windows, macOS และ Linux x86_64 เดสก์ท็อป Linux บางแบบอาจต้องใช้เครื่องมือช่วยป้อนข้อมูล เช่น xdotool หรือ wtype",
 
     // Footer
     "footer.desc": "สร้างโดย oceanads.org — โอเพ่นซอร์ส ไม่มีเงื่อนไขแฝง",

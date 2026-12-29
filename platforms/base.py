@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 HotkeyCallback = Callable[[object | None], None]
 
@@ -61,6 +62,16 @@ class PlatformAdapter(ABC):
     @abstractmethod
     def is_valid_window_handle(self, hwnd: int) -> bool:
         raise NotImplementedError
+
+    @contextmanager
+    def native_resolution(self) -> Iterator[float]:
+        """Create and move windows in real pixels; yields the display scale factor."""
+        yield 1.0
+
+    def set_layered_window_image(self, hwnd: int, image: Any) -> bool:
+        """Draw an RGBA image as the whole window with per-pixel alpha, where supported."""
+        del hwnd, image
+        return False
 
     @abstractmethod
     def tray_available(self) -> bool:

@@ -81,6 +81,43 @@ class WindowsAdapterTests(unittest.TestCase):
             windows_mod.pystray = orig_pystray
             windows_mod.threading.Thread = orig_thread
 
+    def test_right_side_hotkeys_ignore_the_left_key(self) -> None:
+        class FakeKeyboard:
+            def __init__(self):
+                self.handlers = []
+
+            def on_press_key(self, _key, handler, suppress=False):
+                self.handlers.append(handler)
+                return handler
+
+            on_release_key = on_press_key
+
+        def event(name, is_keypad=False):
+            return type("Event", (), {"name": name, "is_keypad": is_keypad})()
+
+        cases = [
+            ("right alt", event("right alt"), event("alt")),
+            ("right ctrl", event("right ctrl"), event("ctrl")),
+            ("left", event("left"), event("4", is_keypad=True)),
+        ]
+        orig_keyboard = windows_mod.keyboard
+        try:
+            for hotkey, wanted, unwanted in cases:
+                with self.subTest(hotkey=hotkey):
+                    windows_mod.keyboard = FakeKeyboard()
+                    calls = []
+                    WindowsPlatformAdapter().register_hotkeys(
+                        hotkey, lambda _e: calls.append("press"), lambda _e: calls.append("release")
+                    )
+                    for handler in windows_mod.keyboard.handlers:
+                        handler(unwanted)
+                    self.assertEqual(calls, [])
+                    for handler in windows_mod.keyboard.handlers:
+                        handler(wanted)
+                    self.assertEqual(calls, ["press", "release"])
+        finally:
+            windows_mod.keyboard = orig_keyboard
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -89,17 +89,25 @@ class RefineReasoningTests(unittest.TestCase):
         self.assertNotIn("reasoning", sent[0])
         self.assertNotIn("reasoning_effort", sent[0])
 
-    def test_retries_with_defaults_when_reasoning_cannot_be_disabled(self) -> None:
+    def test_retries_with_minimal_reasoning_when_it_cannot_be_disabled(self) -> None:
         app = self._make_app()
         rejection = _http_error(400, '{"error":{"message":"Reasoning is mandatory for this endpoint"}}')
         sent = self._run_worker(app, "OpenRouter", [rejection, _ok_response("fallback")])
 
         self.assertEqual(len(sent), 2)
-        self.assertIn("reasoning", sent[0])
-        self.assertNotIn("reasoning", sent[1])
+        self.assertEqual(sent[1]["reasoning"], {"effort": "minimal"})
         func, args = app.root.calls[-1]
         self.assertIs(func, app._set_output)
         self.assertEqual(args[1], "fallback")
+
+    def test_retries_with_defaults_when_minimal_reasoning_is_rejected_too(self) -> None:
+        app = self._make_app()
+        rejections = [_http_error(400, "reasoning effort is not supported") for _ in range(2)]
+        sent = self._run_worker(app, "OpenRouter", [*rejections, _ok_response("fallback")])
+
+        self.assertEqual(len(sent), 3)
+        self.assertNotIn("reasoning", sent[2])
+        self.assertEqual(app.root.calls[-1][1][1], "fallback")
 
     def test_unrelated_http_error_is_reported_with_detail(self) -> None:
         app = self._make_app()

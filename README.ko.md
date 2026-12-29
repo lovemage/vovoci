@@ -8,7 +8,7 @@
 
 자연스럽게 말하면 다듬어진 텍스트가 현재 사용 중인 데스크톱 앱에 바로 입력됩니다 — 로컬 STT와 원하는 LLM으로 구동됩니다.
 
-[![Version](https://img.shields.io/badge/version-0.1.9-blue)](https://github.com/lovemage/vovoci/releases)
+[![Version](https://img.shields.io/badge/version-0.1.10-blue)](https://github.com/lovemage/vovoci/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green)](./LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4C8BF5)](https://github.com/lovemage/vovoci)
 [![Downloads](https://img.shields.io/github/downloads/lovemage/vovoci/total)](https://github.com/lovemage/vovoci/releases)
@@ -42,12 +42,12 @@ graph LR
 |:---:|:---:|:---:|
 | 구독료 없음. 유료 온라인 LLM API, 무료 티어 제공자, 또는 로컬 OpenAI-compatible 모델 서버를 선택할 수 있습니다. 유료 네트워크 API 연결은 필수가 아닙니다. | 내장된 프롬프트를 AI 에이전트에 복사하면, 코드베이스를 스캔하여 용어 테이블을 추출합니다. 이를 가져오면 모든 음성 입력에서 정확한 맞춤법이 적용됩니다. | 음성이 끝나면 검토 창을 띄울 수 있습니다. 왼쪽에는 원래 입력 언어의 전사문, 오른쪽에는 AI가 재구성한 의미 내용이 표시되어 붙여넣기나 복사 전에 확인할 수 있습니다. |
 
-## v0.1.9 새로운 기능
+## v0.1.10 새로운 기능
 
-- **선택한 모델 유지** — 기본 목록에 없는 모델(예: OpenRouter의 `~deepseek/deepseek-flash-latest` 같은 별칭)이 시작할 때 다른 모델로 재설정되지 않습니다.
-- **더 빠른 Refi** — OpenRouter와 Google Gemini에서 Refi를 실행할 때 모델의 "사고(thinking)" 모드를 자동으로 끕니다. DeepSeek V4 Flash 같은 추론 모델은 한 번에 약 4–14초에서 약 1초로 줄어들며 정리 품질은 같습니다.
-- **자동 대체** — 사고가 필수인 모델은 기본 설정으로 자동 재전송되므로 추가 설정 없이 계속 사용할 수 있습니다.
-- **팁: STT 주 언어 지정** — 주 언어를 `auto` 대신 실제로 말하는 언어로 지정하면 Whisper의 언어 감지를 건너뛰어 약 1초를 더 줄일 수 있습니다.
+- **둥근 앵무새 버튼** — 창을 닫으면 움직이는 작은 앵무새가 바탕화면에 남습니다. 클릭하면 녹음을 시작하거나 멈추고, 드래그로 이동하고, 오른쪽 클릭으로 숨깁니다. 주황색 테두리는 녹음 중이라는 표시입니다.
+- **번역 단축키가 항상 번역** — 대상이 `Follow Input`이면 번역되지 않은 텍스트가 나왔지만, 이제 영어로 번역합니다. 설정 변경은 바로 적용됩니다.
+- **사고가 필수인 모델이 더 빨라짐** — 전체 사고 대신 최소 사고로 다시 보냅니다. OpenRouter의 Gemini 3.8 Flash는 테스트에서 6.9초에서 2.1초로 줄었습니다.
+- **Windows 수정** — 왼쪽 Alt와 왼쪽 Ctrl이 오른쪽 Alt와 오른쪽 Ctrl 녹음 단축키를 실행하지 않습니다. API 키나 모델이 없으면 말한 내용을 그대로 붙여넣어 잃지 않습니다.
 
 ## 빠른 시작
 
@@ -55,9 +55,9 @@ graph LR
 
 | 플랫폼 | 패키지 | Release | 사용 방법 |
 |:---|:---|:---|:---|
-| Windows | `VOVOCI-portable-0.1.9.zip` 또는 `VOVOCI-Setup-0.1.9.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | ZIP 압축을 풀고 첫 실행 도구를 실행하거나 설치 프로그램을 시작합니다. |
-| macOS | `VOVOCI-macOS-0.1.9-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | `VOVOCI.app`을 `Applications`로 옮기고 Gatekeeper 경고 시 우클릭하여 `열기`를 선택합니다. |
-| Linux x86_64 | `VOVOCI-Linux-0.1.9-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 압축을 풀고 `VOVOCI/VOVOCI`를 실행합니다. 데스크톱 환경에 따라 입력 보조 도구가 필요할 수 있습니다. |
+| Windows | `VOVOCI-portable-0.1.10.zip` 또는 `VOVOCI-Setup-0.1.10.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | ZIP 압축을 풀고 첫 실행 도구를 실행하거나 설치 프로그램을 시작합니다. |
+| macOS | `VOVOCI-macOS-0.1.10-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | `VOVOCI.app`을 `Applications`로 옮기고 Gatekeeper 경고 시 우클릭하여 `열기`를 선택합니다. |
+| Linux x86_64 | `VOVOCI-Linux-0.1.10-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 압축을 풀고 `VOVOCI/VOVOCI`를 실행합니다. 데스크톱 환경에 따라 입력 보조 도구가 필요할 수 있습니다. |
 
 ### 메인테이너 릴리스 절차
 
@@ -65,13 +65,13 @@ graph LR
 
 1. source 변경 사항을 `lovemage/vovoci` 에 commit 하고 push 합니다. `site/` 와 모든 언어의 README 를 반드시 포함합니다.
 2. `site/` 변경 사항을 `main` 에 push 하면 `site-deploy` workflow 가 `site/` 를 Cloudflare Worker `vovoci`(정적 에셋, 설정은 `wrangler.jsonc`)에 배포하여 `https://vovoci.com` 에 반영합니다. repo secrets 에 `CLOUDFLARE_API_TOKEN` 과 `CLOUDFLARE_ACCOUNT_ID` 가 필요하며, 수동 배포는 저장소 루트에서 `npx wrangler@4 deploy` 를 실행합니다.
-3. 일치하는 version tag(예: `v0.1.9`)를 push하거나 `release` workflow를 `release_version=0.1.9`로 수동 실행합니다.
+3. 일치하는 version tag(예: `v0.1.10`)를 push하거나 `release` workflow를 `release_version=0.1.10`로 수동 실행합니다.
 4. Workflow는 `APP_VERSION` 확인, 테스트, 3개 플랫폼 빌드를 수행하고 `lovemage/vovoci` Releases에 게시합니다.
 5. Windows installer/portable ZIP, macOS DMG, Linux x86_64 archive가 Release에 있는지 확인한 뒤 `https://vovoci.com`이 최신 사이트를 표시하는지 확인합니다.
 
 ### 포터블 (권장)
 
-1. [Releases](https://github.com/lovemage/vovoci/releases/latest)에서 `VOVOCI-portable-0.1.9.zip`을 다운로드합니다
+1. [Releases](https://github.com/lovemage/vovoci/releases/latest)에서 `VOVOCI-portable-0.1.10.zip`을 다운로드합니다
 2. 압축을 풀고 `Run-VOVOCI-First-Time.cmd`를 실행합니다
 3. `VOVOCI.exe`를 실행합니다
 

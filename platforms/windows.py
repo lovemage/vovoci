@@ -3,7 +3,8 @@ from __future__ import annotations
 import os
 import threading
 import time
-from typing import Any, Callable
+from contextlib import contextmanager
+from typing import Any, Callable, Iterator
 
 from .base import PlatformAdapter, TrayHandle
 
@@ -18,6 +19,28 @@ except Exception:
     pystray = None
 
 
+# The left and right keys share a scan code, so the keyboard library reports both.
+_OTHER_SIDE_NAMES = {
+    "right alt": {"alt", "left alt", "left menu"},
+    "right ctrl": {"ctrl", "left ctrl", "left control"},
+}
+_NUMPAD_TWINS = {"end", "left", "right"}
+_VIRTUAL_KEYS = {
+    "left shift": 0xA0,
+    "right shift": 0xA1,
+    "right ctrl": 0xA3,
+    "right alt": 0xA5,
+    "end": 0x23,
+}
+
+
+def _is_selected_hotkey_event(main_hotkey: str, event: object | None) -> bool:
+    name = str(getattr(event, "name", "") or "").lower()
+    if name in _OTHER_SIDE_NAMES.get(main_hotkey, ()):
+        return False
+    return not (main_hotkey in _NUMPAD_TWINS and getattr(event, "is_keypad", False))
+
+
 class WindowsPlatformAdapter(PlatformAdapter):
     def hotkeys_available(self) -> bool:
         return keyboard is not None
@@ -30,8 +53,17 @@ class WindowsPlatformAdapter(PlatformAdapter):
     ) -> Any:
         if keyboard is None:
             return None
-        press_hook = keyboard.on_press_key(main_hotkey, on_press, suppress=False)
-        release_hook = keyboard.on_release_key(main_hotkey, on_release, suppress=False)
+
+        def handle_press(event: object | None) -> None:
+            if _is_selected_hotkey_event(main_hotkey, event):
+                on_press(event)
+
+        def handle_release(event: object | None) -> None:
+            if _is_selected_hotkey_event(main_hotkey, event):
+                on_release(event)
+
+        press_hook = keyboard.on_press_key(main_hotkey, handle_press, suppress=False)
+        release_hook = keyboard.on_release_key(main_hotkey, handle_release, suppress=False)
         return (press_hook, release_hook)
 
     def unregister_hotkeys(self, binding: Any) -> None:
@@ -56,6 +88,14 @@ class WindowsPlatformAdapter(PlatformAdapter):
         return True
 
     def is_modifier_pressed(self, modifier_hotkey: str) -> bool:
+        virtual_key = _VIRTUAL_KEYS.get(modifier_hotkey)
+        if virtual_key is not None:
+            try:
+                import ctypes
+
+                return bool(ctypes.windll.user32.GetAsyncKeyState(virtual_key) & 0x8000)
+            except Exception:
+                pass
         if keyboard is None:
             return False
         try:
@@ -160,6 +200,128 @@ class WindowsPlatformAdapter(PlatformAdapter):
             return bool(ctypes.windll.user32.IsWindow(int(hwnd)))
         except Exception:
             return True
+
+    @contextmanager
+    def native_resolution(self) -> Iterator[float]:
+        # The app itself is not DPI aware, so Windows would stretch and blur this window.
+        previous = None
+        user32 = None
+        scale = 1.0
+        try:
+            import ctypes
+
+            user32 = ctypes.WinDLL("user32")
+            user32.SetThreadDpiAwarenessContext.restype = ctypes.c_void_p
+            user32.SetThreadDpiAwarenessContext.argtypes = [ctypes.c_void_p]
+            per_monitor_aware_v2 = -4
+            previous = user32.SetThreadDpiAwarenessContext(per_monitor_aware_v2)
+            if previous:
+                scale = max(1.0, user32.GetDpiForSystem() / 96.0)
+        except Exception:
+            # Windows older than 10 1703 keeps the stretched window.
+            previous = None
+        try:
+            yield scale
+        finally:
+            if previous:
+                user32.SetThreadDpiAwarenessContext(previous)
+
+    def set_layered_window_image(self, hwnd: int, image: Any) -> bool:
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            from PIL import Image
+
+            class BITMAPINFOHEADER(ctypes.Structure):
+                _fields_ = [
+                    ("biSize", wintypes.DWORD),
+                    ("biWidth", wintypes.LONG),
+                    ("biHeight", wintypes.LONG),
+                    ("biPlanes", wintypes.WORD),
+                    ("biBitCount", wintypes.WORD),
+                    ("biCompression", wintypes.DWORD),
+                    ("biSizeImage", wintypes.DWORD),
+                    ("biXPelsPerMeter", wintypes.LONG),
+                    ("biYPelsPerMeter", wintypes.LONG),
+                    ("biClrUsed", wintypes.DWORD),
+                    ("biClrImportant", wintypes.DWORD),
+                ]
+
+            class BLENDFUNCTION(ctypes.Structure):
+                _fields_ = [
+                    ("BlendOp", ctypes.c_ubyte),
+                    ("BlendFlags", ctypes.c_ubyte),
+                    ("SourceConstantAlpha", ctypes.c_ubyte),
+                    ("AlphaFormat", ctypes.c_ubyte),
+                ]
+
+            # Private library handles keep these signatures away from other ctypes users.
+            user32 = ctypes.WinDLL("user32", use_last_error=True)
+            gdi32 = ctypes.WinDLL("gdi32", use_last_error=True)
+            user32.GetAncestor.restype = wintypes.HWND
+            user32.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
+            user32.GetWindowLongW.argtypes = [wintypes.HWND, ctypes.c_int]
+            user32.SetWindowLongW.argtypes = [wintypes.HWND, ctypes.c_int, wintypes.LONG]
+            user32.GetDC.restype = wintypes.HDC
+            user32.GetDC.argtypes = [wintypes.HWND]
+            user32.ReleaseDC.argtypes = [wintypes.HWND, wintypes.HDC]
+            user32.UpdateLayeredWindow.argtypes = [
+                wintypes.HWND, wintypes.HDC, ctypes.c_void_p, ctypes.c_void_p, wintypes.HDC,
+                ctypes.c_void_p, wintypes.COLORREF, ctypes.c_void_p, wintypes.DWORD,
+            ]
+            gdi32.CreateCompatibleDC.restype = wintypes.HDC
+            gdi32.CreateCompatibleDC.argtypes = [wintypes.HDC]
+            gdi32.CreateDIBSection.restype = wintypes.HBITMAP
+            gdi32.CreateDIBSection.argtypes = [
+                wintypes.HDC, ctypes.c_void_p, wintypes.UINT,
+                ctypes.POINTER(ctypes.c_void_p), wintypes.HANDLE, wintypes.DWORD,
+            ]
+            gdi32.SelectObject.restype = wintypes.HGDIOBJ
+            gdi32.SelectObject.argtypes = [wintypes.HDC, wintypes.HGDIOBJ]
+            gdi32.DeleteObject.argtypes = [wintypes.HGDIOBJ]
+            gdi32.DeleteDC.argtypes = [wintypes.HDC]
+
+            ga_root = 2
+            gwl_exstyle = -20
+            # Layered, and never activated, so clicking keeps the target app focused.
+            wanted_style = 0x00080000 | 0x08000000
+            top = user32.GetAncestor(int(hwnd), ga_root) or int(hwnd)
+            style = user32.GetWindowLongW(top, gwl_exstyle)
+            if style & wanted_style != wanted_style:
+                user32.SetWindowLongW(top, gwl_exstyle, style | wanted_style)
+
+            width, height = image.size
+            red, green, blue, alpha = image.convert("RGBa").split()
+            pixels = Image.merge("RGBA", (blue, green, red, alpha)).tobytes()
+            header = BITMAPINFOHEADER(
+                biSize=ctypes.sizeof(BITMAPINFOHEADER), biWidth=width, biHeight=-height, biPlanes=1, biBitCount=32
+            )
+            screen_dc = user32.GetDC(None)
+            memory_dc = gdi32.CreateCompatibleDC(screen_dc)
+            bits = ctypes.c_void_p()
+            bitmap = gdi32.CreateDIBSection(memory_dc, ctypes.byref(header), 0, ctypes.byref(bits), None, 0)
+            try:
+                if not bitmap or not bits:
+                    return False
+                ctypes.memmove(bits, pixels, len(pixels))
+                previous = gdi32.SelectObject(memory_dc, bitmap)
+                size = wintypes.SIZE(width, height)
+                origin = wintypes.POINT(0, 0)
+                blend = BLENDFUNCTION(0, 0, 255, 1)
+                ok = user32.UpdateLayeredWindow(
+                    top, screen_dc, None, ctypes.byref(size), memory_dc, ctypes.byref(origin), 0,
+                    ctypes.byref(blend), 2,
+                )
+                gdi32.SelectObject(memory_dc, previous)
+                return bool(ok)
+            finally:
+                if bitmap:
+                    gdi32.DeleteObject(bitmap)
+                gdi32.DeleteDC(memory_dc)
+                user32.ReleaseDC(None, screen_dc)
+        except Exception:
+            return False
 
     def tray_available(self) -> bool:
         return pystray is not None

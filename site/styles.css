@@ -1966,6 +1966,15 @@ ul, ol { list-style: none; }
   text-align: left;
 }
 
+.release-note-parrot {
+  float: right;
+  width: 120px;
+  height: 120px;
+  margin: 0 0 12px 24px;
+  border-radius: 50%;
+  box-shadow: 0 10px 28px rgba(18, 58, 92, 0.22);
+}
+
 .release-note-kicker {
   display: inline-flex;
   margin-bottom: 10px;
@@ -1995,5 +2004,11 @@ ul, ol { list-style: none; }
   .release-note-card {
     padding: 20px;
     border-radius: 20px;
+  }
+
+  .release-note-parrot {
+    width: 84px;
+    height: 84px;
+    margin-left: 14px;
   }
 }
