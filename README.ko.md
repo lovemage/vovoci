@@ -10,7 +10,7 @@
 
 ![VOVOCI](./site/hero-en.webp)
 
-[![Version](https://img.shields.io/badge/version-0.1.11-blue)](https://github.com/lovemage/vovoci/releases)
+[![Version](https://img.shields.io/badge/version-0.1.12-blue)](https://github.com/lovemage/vovoci/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green)](./LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4C8BF5)](https://github.com/lovemage/vovoci)
 [![Downloads](https://img.shields.io/github/downloads/lovemage/vovoci/total)](https://github.com/lovemage/vovoci/releases)
@@ -19,18 +19,19 @@ Languages: [English](README.md) | [繁體中文](README.zh-TW.md) | [简体中�
 
 </div>
 
-## v0.1.11 새로운 기능
+## v0.1.12 새로운 기능
 
 **말은 당신이, 정리는 VOVOCI가.**
 
-- **직접 쓴 것처럼 정리** — 세 가지 이야기를 한꺼번에 말해도 핵심부터 짧은 세 문단으로 나눕니다. 한 가지 생각은 한 문장으로, 목록은 실제로 나열했을 때만 만듭니다.
+- **말한 그대로, 정확하게** — 잘못 들은 단어는 앞뒤 문맥으로 바로잡고, 표현과 순서는 그대로 둡니다. 모델이 일부만 돌려주면 원래 말한 문장을 사용합니다.
+- **사고 강도를 직접 선택** — 끄기, 낮음, 보통, 높음 중에서 고르세요. 기본값인 「낮음」은 대부분의 경우에 알맞고, 「높음」은 어려운 내용에 시간을 더 쓰며, 「끄기」가 가장 빠릅니다.
 - **자주 쓰는 이름을 압니다** — Seedance, Claude Code, DeepSeek, Cloudflare, Neon 등 90개가 넘는 제품·기술 이름이 내장되어 있고, “cloud code”처럼 자주 잘못 들리는 말도 바로잡습니다.
 - **무엇을 하는지 한눈에** — 바탕화면의 앵무새는 들을 때 주황색, 글을 정리할 때 회전하는 초록색 테두리를 보여 줍니다. 클릭하면 말하기, 두 번 클릭하면 창 열기.
 - **문제를 먼저 알려 줍니다** — 마이크, 음성 모델, API Key가 없나요? 시작할 때와 세 시간마다 자동으로 점검해 창 위쪽에 알려 주고, 클릭 한 번으로 해결 화면을 엽니다.
 - **클릭 한 번으로 업데이트** — 새 버전이 나오면 배너가 나타납니다. Windows에서는 클릭하면 다운로드와 검증 후 다시 열리고, macOS와 Linux에서는 다운로드 페이지가 열립니다.
 - **더 작은 창, 다크 모드** — 창이 차지하는 화면 공간이 60% 줄었고, 다크 모드는 클릭 한 번이면 됩니다.
 
-추가 수정: Windows 녹음 단축키가 응답하지 않던 문제와 모델 검색 목록이 비어 있던 문제를 해결했습니다.
+v0.1.12 수정: 길게 말했는데 오래 기다린 뒤 한두 단어만 나오던 문제를 해결했습니다.
 
 ![VOVOCI](./site/parrot-states-en.webp)
 
@@ -65,9 +66,9 @@ graph LR
 
 | 플랫폼 | 패키지 | Release | 사용 방법 |
 |:---|:---|:---|:---|
-| Windows | `VOVOCI-portable-0.1.11.zip` 또는 `VOVOCI-Setup-0.1.11.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | ZIP 압축을 풀고 첫 실행 도구를 실행하거나 설치 프로그램을 시작합니다. |
-| macOS | `VOVOCI-macOS-0.1.11-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | `VOVOCI.app`을 `Applications`로 옮기고 Gatekeeper 경고 시 우클릭하여 `열기`를 선택합니다. |
-| Linux x86_64 | `VOVOCI-Linux-0.1.11-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 압축을 풀고 `VOVOCI/VOVOCI`를 실행합니다. 데스크톱 환경에 따라 입력 보조 도구가 필요할 수 있습니다. |
+| Windows | `VOVOCI-portable-0.1.12.zip` 또는 `VOVOCI-Setup-0.1.12.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | ZIP 압축을 풀고 첫 실행 도구를 실행하거나 설치 프로그램을 시작합니다. |
+| macOS | `VOVOCI-macOS-0.1.12-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | `VOVOCI.app`을 `Applications`로 옮기고 Gatekeeper 경고 시 우클릭하여 `열기`를 선택합니다. |
+| Linux x86_64 | `VOVOCI-Linux-0.1.12-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 압축을 풀고 `VOVOCI/VOVOCI`를 실행합니다. 데스크톱 환경에 따라 입력 보조 도구가 필요할 수 있습니다. |
 
 ### 메인테이너 릴리스 절차
 
@@ -75,13 +76,13 @@ graph LR
 
 1. source 변경 사항을 `lovemage/vovoci` 에 commit 하고 push 합니다. `site/` 와 모든 언어의 README 를 반드시 포함합니다.
 2. `site/` 변경 사항을 `main` 에 push 하면 `site-deploy` workflow 가 `site/` 를 Cloudflare Worker `vovoci`(정적 에셋, 설정은 `wrangler.jsonc`)에 배포하여 `https://vovoci.com` 에 반영합니다. repo secrets 에 `CLOUDFLARE_API_TOKEN` 과 `CLOUDFLARE_ACCOUNT_ID` 가 필요하며, 수동 배포는 저장소 루트에서 `npx wrangler@4 deploy` 를 실행합니다.
-3. 일치하는 version tag(예: `v0.1.11`)를 push하거나 `release` workflow를 `release_version=0.1.11`로 수동 실행합니다.
+3. 일치하는 version tag(예: `v0.1.12`)를 push하거나 `release` workflow를 `release_version=0.1.12`로 수동 실행합니다.
 4. Workflow는 `APP_VERSION` 확인, 테스트, 3개 플랫폼 빌드를 수행하고 `lovemage/vovoci` Releases에 게시합니다.
 5. Windows installer/portable ZIP, macOS DMG, Linux x86_64 archive가 Release에 있는지 확인한 뒤 `https://vovoci.com`이 최신 사이트를 표시하는지 확인합니다.
 
 ### 포터블 (권장)
 
-1. [Releases](https://github.com/lovemage/vovoci/releases/latest)에서 `VOVOCI-portable-0.1.11.zip`을 다운로드합니다
+1. [Releases](https://github.com/lovemage/vovoci/releases/latest)에서 `VOVOCI-portable-0.1.12.zip`을 다운로드합니다
 2. 압축을 풀고 `Run-VOVOCI-First-Time.cmd`를 실행합니다
 3. `VOVOCI.exe`를 실행합니다
 

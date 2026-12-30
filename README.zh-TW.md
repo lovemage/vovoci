@@ -10,7 +10,7 @@
 
 ![VOVOCI](./site/hero-zh.webp)
 
-[![Version](https://img.shields.io/badge/version-0.1.11-blue)](https://github.com/lovemage/vovoci/releases)
+[![Version](https://img.shields.io/badge/version-0.1.12-blue)](https://github.com/lovemage/vovoci/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green)](./LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4C8BF5)](https://github.com/lovemage/vovoci)
 [![Downloads](https://img.shields.io/github/downloads/lovemage/vovoci/total)](https://github.com/lovemage/vovoci/releases)
@@ -19,18 +19,19 @@ Languages: [English](README.md) | [繁體中文](README.zh-TW.md) | [简体中�
 
 </div>
 
-## v0.1.11 新功能
+## v0.1.12 新功能
 
 **你負責說，它負責整理。**
 
-- **整理得就跟你自己打的一樣** — 一口氣講了三件事，就分成三小段，重點放前面。只講一件事，就是通順的一句話。真的在列項目時，才會條列。
+- **你說什麼，就寫對什麼** — 聽錯的字會依照前後文改正，你的用詞和順序保持原樣。如果模型只回傳片段，就直接給你原本說的話。
+- **思考強度自己選** — 可以選關閉、低、中、高。預設的「低」適合大多數情況；「高」會花更多時間處理難判斷的內容；「關閉」最快。
 - **認得你常用的專有名詞** — Seedance、Claude Code、DeepSeek、Cloudflare、Neon 等 90 多個產品與技術名稱已經內建，常見的誤聽（例如「cloud code」）也會自動改正。
 - **一眼就知道它在做什麼** — 桌面上的鸚鵡在聆聽時是橘圈，整理文字時是轉動的綠圈。點一下開始說話，點兩下打開視窗。
 - **有問題，先告訴你** — 沒有麥克風、沒有語音模型、沒填 API Key？開啟時和每三小時都會自動檢查，直接顯示在視窗上方，點一下就能處理。
 - **點一下就更新** — 有新版本時，視窗上方會出現提示。在 Windows 上點一下，就會自動下載、核對並重新開啟；macOS 與 Linux 會開啟下載頁。
 - **視窗更小，還有深色模式** — 視窗佔用的螢幕空間少了六成，深色模式一鍵切換。
 
-同時修正：Windows 錄音快捷鍵不再失去反應，模型搜尋也恢復顯示完整清單。
+v0.1.12 修正：講了一大段話，卻等很久、只出現一兩個字的問題。
 
 ![VOVOCI](./site/parrot-states-zh.webp)
 
@@ -70,9 +71,9 @@ graph LR
 
 | 平台 | 檔案 | Release | 使用方式 |
 |:---|:---|:---|:---|
-| Windows | `VOVOCI-portable-0.1.11.zip` 或 `VOVOCI-Setup-0.1.11.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 解壓 ZIP 並執行首次啟動程式，或直接執行安裝程式。 |
-| macOS | `VOVOCI-macOS-0.1.11-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 將 `VOVOCI.app` 拖到 `Applications`；若 Gatekeeper 擋住，請右鍵選擇「打開」。 |
-| Linux x86_64 | `VOVOCI-Linux-0.1.11-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 解壓後執行 `VOVOCI/VOVOCI`；桌面環境可能仍需安裝輸入輔助工具。 |
+| Windows | `VOVOCI-portable-0.1.12.zip` 或 `VOVOCI-Setup-0.1.12.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 解壓 ZIP 並執行首次啟動程式，或直接執行安裝程式。 |
+| macOS | `VOVOCI-macOS-0.1.12-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 將 `VOVOCI.app` 拖到 `Applications`；若 Gatekeeper 擋住，請右鍵選擇「打開」。 |
+| Linux x86_64 | `VOVOCI-Linux-0.1.12-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 解壓後執行 `VOVOCI/VOVOCI`；桌面環境可能仍需安裝輸入輔助工具。 |
 
 ### 維護者發佈流程
 
@@ -80,13 +81,13 @@ graph LR
 
 1. 將 source 變更 commit 並 push 到 `lovemage/vovoci`，必須包含 `site/` 與全部語言 README。
 2. 推送到 `main` 且變更 `site/` 時，`site-deploy` workflow 會把 `site/` 部署到 Cloudflare Worker `vovoci`（靜態資源，設定在 `wrangler.jsonc`），也就是 `https://vovoci.com`。需要在 repo secrets 設定 `CLOUDFLARE_API_TOKEN` 與 `CLOUDFLARE_ACCOUNT_ID`；手動部署可在專案根目錄執行 `npx wrangler@4 deploy`。
-3. 推送對應版本 tag（例如 `v0.1.11`），或手動執行 `release` workflow 並填入 `release_version=0.1.11`。
+3. 推送對應版本 tag（例如 `v0.1.12`），或手動執行 `release` workflow 並填入 `release_version=0.1.12`。
 4. Workflow 會檢查 `APP_VERSION`、執行測試、編譯三個平台，並發佈到 `lovemage/vovoci` Releases。
 5. 確認 Release 內含 Windows 安裝程式與免安裝 ZIP、macOS DMG、Linux x86_64 壓縮檔，再確認 `https://vovoci.com` 已顯示最新網站。
 
 ### 免安裝版（推薦）
 
-1. 從 [Releases](https://github.com/lovemage/vovoci/releases/latest) 下載 `VOVOCI-portable-0.1.11.zip`
+1. 從 [Releases](https://github.com/lovemage/vovoci/releases/latest) 下載 `VOVOCI-portable-0.1.12.zip`
 2. 解壓縮後執行 `Run-VOVOCI-First-Time.cmd`
 3. 啟動 `VOVOCI.exe`
 

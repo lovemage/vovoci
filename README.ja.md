@@ -10,7 +10,7 @@
 
 ![VOVOCI](./site/hero-en.webp)
 
-[![Version](https://img.shields.io/badge/version-0.1.11-blue)](https://github.com/lovemage/vovoci/releases)
+[![Version](https://img.shields.io/badge/version-0.1.12-blue)](https://github.com/lovemage/vovoci/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green)](./LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4C8BF5)](https://github.com/lovemage/vovoci)
 [![Downloads](https://img.shields.io/github/downloads/lovemage/vovoci/total)](https://github.com/lovemage/vovoci/releases)
@@ -19,18 +19,19 @@ Languages: [English](README.md) | [繁體中文](README.zh-TW.md) | [简体中�
 
 </div>
 
-## v0.1.11 の新機能
+## v0.1.12 の新機能
 
 **話すのはあなた。整えるのは VOVOCI。**
 
-- **自分で書いたような文章に** — 三つの話題を続けて話しても、要点から始まる短い三段落に整えます。一つの考えは一文のまま。箇条書きは、実際に項目を挙げたときだけです。
+- **話した言葉を正しく** — 聞き間違いは前後の文脈から直し、言葉づかいと順序はそのまま残します。モデルが一部しか返さないときは、元の文章を使います。
+- **思考の強さを選べる** — オフ、低、中、高から選べます。初期設定の「低」はほとんどの場面に合い、「高」は難しい内容に時間をかけ、「オフ」が最速です。
 - **よく使う名前を知っています** — Seedance、Claude Code、DeepSeek、Cloudflare、Neon など 90 以上の製品名・技術名を内蔵。「cloud code」のような聞き間違いも自動で直します。
 - **何をしているか一目で分かる** — デスクトップのオウムは、聞き取り中はオレンジ、文章の整理中は回転する緑の輪で知らせます。クリックで話し始め、ダブルクリックでウィンドウを開きます。
 - **問題を先にお知らせ** — マイク、音声モデル、API Key が足りないときは、起動時と3時間ごとの自動チェックでウィンドウ上部に表示。クリックするだけで対処できます。
 - **ワンクリックで更新** — 新しいバージョンはバナーでお知らせ。Windows ではクリックするとダウンロード、検証、再起動まで自動で行います。macOS と Linux ではダウンロードページを開きます。
 - **小さなウィンドウとダークモード** — ウィンドウの占有面積を60%削減。ダークモードもワンクリックです。
 
-その他の修正：Windows の録音ホットキーが反応しなくなる問題と、モデル検索の一覧が表示されない問題を解決しました。
+v0.1.12 の修正：長く話したのに、待たされたうえ一、二語しか出ない問題を解決しました。
 
 ![VOVOCI](./site/parrot-states-en.webp)
 
@@ -65,9 +66,9 @@ graph LR
 
 | プラットフォーム | パッケージ | Release | 使い方 |
 |:---|:---|:---|:---|
-| Windows | `VOVOCI-portable-0.1.11.zip` または `VOVOCI-Setup-0.1.11.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | ZIP を展開して初回起動ツールを実行するか、インストーラーを起動します。 |
-| macOS | `VOVOCI-macOS-0.1.11-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | `VOVOCI.app` を `Applications` に移動し、Gatekeeper の警告時は右クリックして「開く」を選びます。 |
-| Linux x86_64 | `VOVOCI-Linux-0.1.11-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 展開して `VOVOCI/VOVOCI` を実行します。デスクトップ環境によっては入力補助ツールが必要です。 |
+| Windows | `VOVOCI-portable-0.1.12.zip` または `VOVOCI-Setup-0.1.12.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | ZIP を展開して初回起動ツールを実行するか、インストーラーを起動します。 |
+| macOS | `VOVOCI-macOS-0.1.12-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | `VOVOCI.app` を `Applications` に移動し、Gatekeeper の警告時は右クリックして「開く」を選びます。 |
+| Linux x86_64 | `VOVOCI-Linux-0.1.12-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 展開して `VOVOCI/VOVOCI` を実行します。デスクトップ環境によっては入力補助ツールが必要です。 |
 
 ### メンテナー向けリリース手順
 
@@ -75,13 +76,13 @@ graph LR
 
 1. source の変更を `lovemage/vovoci` に commit して push します。`site/` と全言語の README を必ず含めます。
 2. `site/` を変更して `main` に push すると、`site-deploy` workflow が `site/` を Cloudflare Worker `vovoci`（静的アセット、設定は `wrangler.jsonc`）にデプロイし、`https://vovoci.com` に反映されます。repo secrets に `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` が必要です。手動でデプロイする場合はリポジトリのルートで `npx wrangler@4 deploy` を実行します。
-3. 対応する version tag（例: `v0.1.11`）を push するか、`release` workflow を `release_version=0.1.11` で手動実行します。
+3. 対応する version tag（例: `v0.1.12`）を push するか、`release` workflow を `release_version=0.1.12` で手動実行します。
 4. Workflow は `APP_VERSION` の確認、テスト、3プラットフォームのビルドを行い、`lovemage/vovoci` Releases に公開します。
 5. Windows installer/portable ZIP、macOS DMG、Linux x86_64 archive が Release にあることと、`https://vovoci.com` が最新サイトを表示することを確認します。
 
 ### ポータブル版（推奨）
 
-1. [Releases](https://github.com/lovemage/vovoci/releases/latest) から `VOVOCI-portable-0.1.11.zip` をダウンロード
+1. [Releases](https://github.com/lovemage/vovoci/releases/latest) から `VOVOCI-portable-0.1.12.zip` をダウンロード
 2. 解凍して `Run-VOVOCI-First-Time.cmd` を実行
 3. `VOVOCI.exe` を起動
 
