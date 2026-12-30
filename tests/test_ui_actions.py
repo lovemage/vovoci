@@ -1,5 +1,6 @@
 import json
 import unittest
+from types import SimpleNamespace
 
 from app import DEFAULT_SYSTEM_PROMPT_JSON, RefineApp
 
@@ -62,6 +63,7 @@ class UiActionTests(unittest.TestCase):
     def test_effective_prompt_preserves_sentence_type_and_limits_lists(self) -> None:
         app = RefineApp.__new__(RefineApp)
         app.system_prompt_cache = json.dumps(DEFAULT_SYSTEM_PROMPT_JSON)
+        app.stt_secondary_languages_var = SimpleNamespace(get=lambda: "en, ja")
         app.custom_terms = []
 
         prompt = json.loads(app._build_effective_system_prompt())
@@ -69,6 +71,7 @@ class UiActionTests(unittest.TestCase):
 
         self.assertIn("questions remain questions", rules)
         self.assertIn("statements remain statements", rules)
+        self.assertEqual(prompt["languages_the_user_mixes_in"], ["en", "ja"])
         self.assertIn("single intent", rules)
         self.assertIn("never turn a single task or idea into a list", rules)
         self.assertIn("Seedance", prompt["custom_vocabulary_rules"]["known_names"])

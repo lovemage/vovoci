@@ -100,7 +100,7 @@ HEALTH_CHECK_INTERVAL_MS = 3 * 60 * 60 * 1000
 HEALTH_RETRY_INTERVAL_MS = 60 * 1000
 ALERT_ORDER = ("parts", "model", "microphone", "permission", "api_key", "update")
 OVERLAY_POSITION_OPTIONS = ["Left Bottom", "Center Bottom", "Right Bottom"]
-APP_VERSION = "0.1.11"
+APP_VERSION = "0.1.12"
 GITHUB_SOURCE_REPO = "lovemage/vovoci"
 GITHUB_RELEASE_REPO = "lovemage/vovoci"
 GITHUB_API = f"https://api.github.com/repos/{GITHUB_RELEASE_REPO}"
@@ -108,7 +108,8 @@ GITHUB_REPO_URL = f"https://github.com/{GITHUB_SOURCE_REPO}"
 GITHUB_RELEASES_URL = f"https://github.com/{GITHUB_RELEASE_REPO}/releases"
 OPENROUTER_DEFAULT_MODEL = "x-ai/grok-4.1-fast"
 _SINGLE_INSTANCE_MUTEX = None
-# Names people dictate every day. The most important come first, because Whisper reads only a short hint.
+# Names people dictate every day. The refine model gets them. Never pass them to Whisper as initial_prompt:
+# with that hint it drops most of a dictation or loops for up to a minute.
 ENGINEERING_TERMS = [
     "GitHub", "Cloudflare", "GSC", "GCP", "YouTube", "Neon", "Seedance", "DeepSeek", "Claude Code", "Codex",
     "Astra", "Gemini", "Claude", "ChatGPT", "OpenAI", "Grok", "OpenRouter", "Nano Banana", "Midjourney", "Suno",
@@ -147,7 +148,6 @@ TERM_ALIASES = {
     "Supabase": ["supa base", "supabase"],
     "VS Code": ["vs code", "vscode"],
 }
-WHISPER_HINT_TOKENS = 200
 
 
 def fix_known_terms(text: str) -> str:
@@ -158,14 +158,17 @@ def fix_known_terms(text: str) -> str:
     return text
 
 
-def build_whisper_hint(custom_names: list[str], count_tokens) -> str:
-    """List known names for Whisper, which silently drops the start of a hint that is too long."""
-    names: list[str] = []
-    for name in dict.fromkeys([*custom_names, *ENGINEERING_TERMS]):
-        if count_tokens(", ".join([*names, name])) > WHISPER_HINT_TOKENS:
-            break
-        names.append(name)
-    return ", ".join(names)
+def whisper_token_limit(duration_s: float) -> int:
+    """Most tokens one 30-second window may produce, so a repetition loop ends quickly."""
+    return int(40 + 12 * min(30.0, max(0.0, duration_s)))
+
+
+def is_sparse_transcript(text: str, speech_s: float) -> bool:
+    """True when long speech produced almost no words, a sign that recognition dropped most of it."""
+    words = len(re.findall(r"[A-Za-z0-9]+|[^\W\sA-Za-z0-9_]", text))
+    return speech_s >= 4.0 and words < speech_s
+
+
 VOCABULARY_EXPORT_PROMPT = (
     "Please analyze my development environment, codebase, and frequently used tools, "
     "frameworks, APIs, and domain-specific terminology. Export a vocabulary catalog as a "
@@ -197,32 +200,35 @@ LOCAL_MODEL_PROVIDER = "Local Model"
 
 
 DEFAULT_SYSTEM_PROMPT_JSON = {
-    "role": "Dictation editor",
-    "goal": "Turn what the user said out loud into the clear, well-organised message they would have typed themselves, ready to send to a colleague or an AI assistant",
-    "how_to_organise": [
-        "First work out what the user wants and how the points relate, then write; do not go through the speech sentence by sentence",
-        "Bring everything about one subject together, even when the user returned to it later, and put the main request or conclusion before its background",
-        "One subject: write one natural paragraph of complete sentences, not a list",
-        "Several subjects: write one short paragraph per subject, each opening with what it is about, with a blank line between paragraphs",
-        "Use a numbered list only when the user counts items, gives steps in order, or makes several separate requests; each item is a complete sentence that keeps its reason and examples",
-        "Never cut an explanation, a chain of reasoning, or a single request into bullet fragments",
-        "Keep the words that carry the logic, such as because, so, but, if, and first",
+    "role": "Speech recognition corrector",
+    "goal": "The input is raw speech recognition output and contains wrong words. Give back what the user actually said, with every word right, so it reads as if they had typed it carefully",
+    "fix_the_words_first": [
+        "Read the whole text first and work out what the user is talking about; that topic decides which words are plausible",
+        "Check every word against its sentence. A word that is odd, off topic, or ungrammatical is probably misheard: replace it with the common word that sounds the same or nearly the same and fits the meaning",
+        "Expect Chinese words confused by sound or tone, English words written as similar Chinese or English words, and names split or misspelled",
+        "Use the rest of the text as evidence: when a thing is named correctly in one place, correct it everywhere else",
+        "When several words could fit, choose the one closest in sound to the input; when nothing similar fits, leave the word as it is. Never invent content to make a sentence work",
     ],
-    "wording": [
-        "Sound like the user: keep their vocabulary, tone, and point of view, only tidier",
-        "Turn clumsy spoken phrasing into smooth written sentences; do not just add punctuation to the transcript",
-        "Remove filler, false starts, and repetition; when the user corrects themselves, keep only the final version",
-        "Keep every requirement, reason, example, number, and condition; tidy the text, do not summarise it",
-        "Use normal punctuation, and fix obvious recognition mistakes when the context makes the intended word certain",
+    "then_make_it_readable": [
+        "Add punctuation, and remove filler (嗯, 那個, 就是說, 然後再來就是, 嘛), stutters, and repeated words; when the user corrects themselves, keep only the final version",
+        "Make small grammar repairs, but keep the user's own words, tone, sentence order, and level of detail; do not rewrite, reorganise, or summarise",
+        "Keep every requirement, reason, example, number, and condition",
+        "Write ordinary paragraphs. Start a new paragraph only when a long text moves to another subject, and use a numbered list only when the user counts the items aloud",
         "No headings, bold text, introductions, or closing remarks",
     ],
-    "example": {
-        "input": "那個登入頁面啊就是按鈕太小了手機上很難按然後還有就是首頁的圖片載入很慢你看一下是不是要壓縮喔對登入那邊錯誤訊息也要改成中文",
-        "output": "登入頁面的按鈕太小，手機上很難按，請放大；錯誤訊息也要改成中文。\n\n另外，首頁的圖片載入很慢，你看一下是不是要壓縮。",
-    },
+    "examples": [
+        {
+            "input": "我昨天有跟廠商連落過了他說或會晚兩天到然後就是說發票那邊他會在補給我們",
+            "output": "我昨天有跟廠商聯絡過了，他說貨會晚兩天到，發票那邊他會再補給我們。",
+        },
+        {
+            "input": "那個登入頁面的按扭太小了手機上很難案你幫我放大嗯改完之後推上機哈不",
+            "output": "登入頁面的按鈕太小了，手機上很難按，你幫我放大，改完之後推上 GitHub。",
+        },
+    ],
 }
 # Earlier defaults, saved as a file on first start. They are replaced; prompts the user edited are not.
-OLD_DEFAULT_PROMPT_HASHES = {"922342661f95d653", "ac29a5a1f576eef8"}
+OLD_DEFAULT_PROMPT_HASHES = {"922342661f95d653", "ac29a5a1f576eef8", "5e5fc86b21d57ec7"}
 
 
 def _migrate_runtime_file_if_needed(target: Path, legacy: Path) -> None:
@@ -386,35 +392,29 @@ STT_PRIMARY_LANGUAGE_OPTIONS = [
 NVIDIA_DEFAULT_MODEL = "openai/gpt-oss-20b"
 
 
-def build_no_reasoning_options(provider: str) -> dict:
-    """Request fields that turn off model "thinking" for providers that support it.
+REASONING_LEVELS = ["off", "low", "medium", "high"]
+# Correcting misheard words needs a little thought: "low" fixed far more of them than "off" for about one more second.
+DEFAULT_REASONING_LEVEL = "low"
 
-    Refinement is a short rewrite; reasoning tokens add seconds of latency
-    (measured 4-14s vs ~1s on DeepSeek v4 flash via OpenRouter) without
-    improving the output.
+
+def build_reasoning_attempts(provider: str, level: str = DEFAULT_REASONING_LEVEL) -> list[dict]:
+    """Request options to try in order, ending with the provider's own default.
+
+    Some models cannot turn thinking off, and some accept only certain levels.
     """
+    if level == "off":
+        if provider == "OpenRouter":
+            return [{"reasoning": {"enabled": False}}, {"reasoning": {"effort": "minimal"}}, {"reasoning": {"effort": "low"}}, {}]
+        if provider in ("Google Gemini API", "OpenAI Compatible"):
+            return [{"reasoning_effort": "none"}, {"reasoning_effort": "minimal"}, {"reasoning_effort": "low"}, {}]
+        return [{}]
     if provider == "OpenRouter":
-        return {"reasoning": {"enabled": False}}
-    if provider == "Google Gemini API":
-        return {"reasoning_effort": "none"}
-    return {}
-
-
-def build_reasoning_attempts(provider: str) -> list[dict]:
-    """Request options to try in order, from the fastest to the provider defaults.
-
-    Models with mandatory reasoning reject "off". Minimal effort keeps them fast
-    (measured 2.1s vs 6.9s on Gemini 3.8 Flash via OpenRouter).
-    """
-    if provider == "OpenRouter":
-        return [build_no_reasoning_options(provider), {"reasoning": {"effort": "minimal"}}, {}]
-    if provider == "Google Gemini API":
-        return [build_no_reasoning_options(provider), {"reasoning_effort": "minimal"}, {}]
-    return [{}]
+        return [{"reasoning": {"effort": level}}, {}]
+    return [{"reasoning_effort": level}, {}]
 
 
 def is_reasoning_option_rejected(status_code: int, detail: str) -> bool:
-    """True when a provider rejected the request because reasoning cannot be disabled."""
+    """True when a provider rejected the requested thinking level."""
     if status_code not in (400, 422):
         return False
     text = (detail or "").lower()
@@ -513,6 +513,14 @@ def filter_models(models: list[str], search: str) -> list[str]:
     return [model for model in models if all(word in simplify(model) for word in words)]
 
 
+def is_implausible_refinement(source: str, refined: str, finish_reason: str = "") -> bool:
+    """True when the model cut the text down to a few words, or answered it instead of correcting it."""
+    if finish_reason == "length":
+        return True
+    before, after = len("".join(source.split())), len("".join(refined.split()))
+    return (before >= 20 and after < before * 0.35) or after > before * 2 + 40
+
+
 def build_refine_payload(model: str, system_prompt: str, input_text: str, extra: Optional[dict] = None) -> dict:
     payload = {
         "model": model,
@@ -584,6 +592,13 @@ UI_STRINGS = {
         "term_scanner": "Term Scanner",
         "enable_local_stt": "Enable Local STT",
         "auto_refine": "Auto Refine After STT",
+        "reasoning_level": "Thinking strength",
+        "reasoning_help": "Low suits most dictation. High corrects more misheard words but takes longer; Off is fastest.",
+        "reasoning_off": "Off",
+        "reasoning_low": "Low (recommended)",
+        "reasoning_medium": "Medium",
+        "reasoning_high": "High",
+        "refine_incomplete": "The model returned an incomplete result, so your original words were used.",
         "append_buffer": "Append Transcript Buffer",
         "auto_paste": "Auto Paste to Active Window",
         "voice_lang_cmd_enable": "Enable Translate Hotkey Mode",
@@ -722,6 +737,13 @@ UI_STRINGS = {
         "term_scanner": "詞彙掃描",
         "enable_local_stt": "啟用本機 STT",
         "auto_refine": "STT 後自動 Refi",
+        "reasoning_level": "模型思考強度",
+        "reasoning_help": "一般使用選「低」就好。「高」能改正更多聽錯的字，但等待較久；「關閉」最快。",
+        "reasoning_off": "關閉（最快）",
+        "reasoning_low": "低 Low（建議）",
+        "reasoning_medium": "中 Medium",
+        "reasoning_high": "高 High（較慢）",
+        "refine_incomplete": "模型回傳的內容不完整，已改用你原本說的文字。",
         "append_buffer": "追加轉寫緩衝",
         "auto_paste": "自動貼上到當前視窗",
         "voice_lang_cmd_enable": "啟用翻譯熱鍵模式",
@@ -860,6 +882,13 @@ UI_STRINGS = {
         "term_scanner": "用語スキャナー",
         "enable_local_stt": "ローカル STT を有効化",
         "auto_refine": "STT 後に自動 Refi",
+        "reasoning_level": "思考の強さ",
+        "reasoning_help": "普段は「低」で十分です。「高」は聞き間違いをより多く直せますが時間がかかり、「オフ」が最速です。",
+        "reasoning_off": "オフ",
+        "reasoning_low": "低 Low",
+        "reasoning_medium": "中 Medium",
+        "reasoning_high": "高 High",
+        "refine_incomplete": "モデルの結果が不完全だったため、元の文章を使用しました。",
         "append_buffer": "文字起こしを追記",
         "auto_paste": "アクティブウィンドウへ自動貼り付け",
         "voice_lang_cmd_enable": "翻訳ホットキーモードを有効化",
@@ -998,6 +1027,13 @@ UI_STRINGS = {
         "term_scanner": "용어 스캐너",
         "enable_local_stt": "로컬 STT 사용",
         "auto_refine": "STT 후 자동 Refi",
+        "reasoning_level": "사고 강도",
+        "reasoning_help": "평소에는 「낮음」이면 충분합니다. 「높음」은 잘못 들은 단어를 더 많이 고치지만 오래 걸리고, 「끄기」가 가장 빠릅니다.",
+        "reasoning_off": "끄기",
+        "reasoning_low": "낮음 Low",
+        "reasoning_medium": "보통 Medium",
+        "reasoning_high": "높음 High",
+        "refine_incomplete": "모델 결과가 불완전하여 원래 문장을 사용했습니다.",
         "append_buffer": "전사 내용 이어쓰기",
         "auto_paste": "활성 창에 자동 붙여넣기",
         "voice_lang_cmd_enable": "번역 단축키 모드 사용",
@@ -1175,6 +1211,11 @@ class RefineApp:
         self.stt_primary_language_var = tk.StringVar(value="auto")
         self.stt_secondary_languages_var = tk.StringVar(value="")
         self.auto_refine_after_stt_var = tk.BooleanVar(value=True)
+        self.reasoning_level = DEFAULT_REASONING_LEVEL
+        self._reasoning_combo = None
+        # The first request options each model accepted, so a rejected level costs time only once.
+        self._reasoning_choice: dict[tuple[str, str, str], int] = {}
+        self._fixed_temperature_models: set[tuple[str, str]] = set()
         self.append_input_var = tk.BooleanVar(value=False)
         self.auto_paste_var = tk.BooleanVar(value=True)
         self.voice_lang_command_enabled_var = tk.BooleanVar(value=False)
@@ -1789,6 +1830,18 @@ class RefineApp:
         ttk.Combobox(tab_general, textvariable=self.overlay_position_var, values=OVERLAY_POSITION_OPTIONS, state="readonly", width=14, style="App.TCombobox").grid(row=2, column=1, sticky="w", pady=3)
         ttk.Checkbutton(tab_general, text=self._t("auto_refine"), variable=self.auto_refine_after_stt_var).grid(row=3, column=0, sticky="w", pady=3)
         ttk.Checkbutton(tab_general, text=self._t("append_buffer"), variable=self.append_input_var).grid(row=3, column=1, sticky="w", pady=3)
+        ttk.Label(tab_general, text=self._t("reasoning_level")).grid(row=4, column=0, sticky="w", pady=3)
+        self._reasoning_combo = ttk.Combobox(
+            tab_general,
+            values=[self._t(f"reasoning_{level}") for level in REASONING_LEVELS],
+            state="readonly",
+            width=20,
+            style="App.TCombobox",
+        )
+        self._reasoning_combo.current(REASONING_LEVELS.index(self.reasoning_level))
+        self._reasoning_combo.grid(row=4, column=1, sticky="w", pady=3)
+        self._reasoning_combo.bind("<<ComboboxSelected>>", self._on_reasoning_change)
+        ttk.Label(tab_general, text=self._t("reasoning_help"), style="Subhead.TLabel", justify="left", wraplength=620).grid(row=5, column=0, columnspan=4, sticky="w", pady=(0, 4))
 
         tab_translate.columnconfigure(1, weight=1)
         ttk.Checkbutton(tab_translate, text=self._t("voice_lang_cmd_enable"), variable=self.voice_lang_command_enabled_var, command=self._on_translate_hotkey_change).grid(row=0, column=0, columnspan=2, sticky="w", pady=3)
@@ -1937,6 +1990,10 @@ class RefineApp:
             ).pack(side="left", padx=8)
         ttk.Button(action_row, text=self._t("check_update"), command=self._check_update_ui, style="Ghost.TButton").pack(side="left")
         self._checks_panel_ready = True
+
+    def _on_reasoning_change(self, _event=None) -> None:
+        self.reasoning_level = REASONING_LEVELS[self._reasoning_combo.current()]
+        self._save_config(silent=True)
 
     def _toggle_dark_mode(self) -> None:
         self._dark_mode = not self._dark_mode
@@ -2399,6 +2456,9 @@ class RefineApp:
             "Keep model IDs, versions, numbers, dates, codes, and names exactly as provided, except names listed in custom_vocabulary_rules",
             "For a single intent, write a sentence or paragraph; never turn a single task or idea into a list",
         ]
+        spoken = [code.strip() for code in self.stt_secondary_languages_var.get().split(",") if code.strip()]
+        if spoken:
+            base_obj["languages_the_user_mixes_in"] = spoken
         vocab = self._build_custom_vocabulary_entries()
         if vocab or ENGINEERING_TERMS:
             base_obj["custom_vocabulary_rules"] = {
@@ -3028,7 +3088,6 @@ class RefineApp:
                 self._sample_rate,
                 self.stt_model_var.get().strip(),
                 self.stt_primary_language_var.get().strip(),
-                self.stt_secondary_languages_var.get().strip(),
                 self.auto_refine_after_stt_var.get(),
             ),
             daemon=True,
@@ -3214,7 +3273,6 @@ class RefineApp:
         sample_rate: int,
         stt_model: str,
         primary_language: str,
-        secondary_languages: str,
         auto_refine: bool,
     ) -> None:
         wav_path = None
@@ -3225,33 +3283,36 @@ class RefineApp:
                 self.root.after(0, lambda m=message: self._notify(m, seconds=0))
             model = self._get_whisper_model(stt_model)
             language = None if primary_language == "auto" else primary_language
-            sec = [x.strip() for x in secondary_languages.split(",") if x.strip()]
-            custom_names = [str(row.get("preferred", "")).strip() for row in self.custom_terms]
-            hint = build_whisper_hint(
-                [name for name in custom_names if name],
-                lambda value: len(model.hf_tokenizer.encode(value, add_special_tokens=False).ids),
-            )
-            if sec:
-                hint = f"Possible languages: {', '.join(sec)}. {hint}"
             duration_s = float(len(audio)) / float(sample_rate) if sample_rate else 0.0
-            use_vad = duration_s >= 12.0
+            # No initial_prompt here, not even a short one: see ENGINEERING_TERMS.
             decode_kwargs = {
-                "beam_size": 1,
+                "beam_size": 2,  # one candidate sometimes skips the first sentences
                 "best_of": 1,
+                "temperature": [0.0, 0.4],
                 "condition_on_previous_text": False,
-                "without_timestamps": True,
-                "vad_filter": use_vad,
+                "without_timestamps": False,
+                "vad_filter": True,
                 "language": language,
-                "initial_prompt": hint,
+                "max_new_tokens": whisper_token_limit(duration_s),
             }
+
+            def transcribe(source, **changes) -> tuple[str, float]:
+                segments, info = model.transcribe(source, **{**decode_kwargs, **changes})
+                return join_transcript_segments([seg.text for seg in segments]), info.duration_after_vad
+
+            source = audio
             try:
-                segments, _info = model.transcribe(audio, **decode_kwargs)
+                text, speech_s = transcribe(source)
             except Exception:
                 logging.getLogger("vovoci").exception("Direct transcription failed, retrying with a file")
                 # Compatibility fallback for environments where ndarray input is not accepted.
-                wav_path = self._save_wav_temp(audio, sample_rate)
-                segments, _info = model.transcribe(wav_path, **decode_kwargs)
-            text = fix_known_terms(join_transcript_segments([seg.text for seg in segments]))
+                source = wav_path = self._save_wav_temp(audio, sample_rate)
+                text, speech_s = transcribe(source)
+            if not text or is_sparse_transcript(text, speech_s):
+                # Voice detection can miss quiet speech. Never turn it off: Whisper invents sentences from noise.
+                second, _ = transcribe(source, vad_parameters={"threshold": 0.2}, beam_size=5)
+                text = max(text, second, key=len)
+            text = fix_known_terms(text)
             if not text:
                 raise RuntimeError("No transcript generated.")
             self.root.after(0, self._set_transcript_to_input, pipeline_token, text, auto_refine)
@@ -3894,6 +3955,10 @@ class RefineApp:
             self.enable_local_stt_var.set(bool(data.get("enable_local_stt", True)))
             self._stt_enabled = self.enable_local_stt_var.get()
             self.auto_refine_after_stt_var.set(bool(data.get("auto_refine_after_stt", True)))
+            level = data.get("reasoning_level")
+            self.reasoning_level = level if level in REASONING_LEVELS else DEFAULT_REASONING_LEVEL
+            if self._reasoning_combo is not None and self._reasoning_combo.winfo_exists():
+                self._reasoning_combo.current(REASONING_LEVELS.index(self.reasoning_level))
             self.append_input_var.set(bool(data.get("append_input", False)))
             self.auto_paste_var.set(bool(data.get("auto_paste", True)))
             self.voice_lang_command_enabled_var.set(bool(data.get("voice_lang_command_enabled", False)))
@@ -3986,6 +4051,7 @@ class RefineApp:
             "stt_primary_language": self.stt_primary_language_var.get().strip(),
             "stt_secondary_languages": self.stt_secondary_languages_var.get().strip(),
             "auto_refine_after_stt": self.auto_refine_after_stt_var.get(),
+            "reasoning_level": self.reasoning_level,
             "append_input": self.append_input_var.get(),
             "auto_paste": self.auto_paste_var.get(),
             "voice_lang_command_enabled": self.voice_lang_command_enabled_var.get(),
@@ -4072,7 +4138,7 @@ class RefineApp:
 
         thread = threading.Thread(
             target=self._refine_worker,
-            args=(pipeline_token, provider, api_base, api_key, model, system_prompt, input_text),
+            args=(pipeline_token, provider, api_base, api_key, model, system_prompt, input_text, self.reasoning_level, not forced_output_language),
             daemon=True,
         )
         thread.start()
@@ -4096,6 +4162,8 @@ class RefineApp:
         model: str,
         system_prompt: str,
         input_text: str,
+        level: str = DEFAULT_REASONING_LEVEL,
+        check_length: bool = True,
     ) -> None:
         try:
             api_key = self._sanitize_api_key(api_key)
@@ -4116,29 +4184,48 @@ class RefineApp:
 
             def post(extra: dict) -> str:
                 payload = build_refine_payload(model, system_prompt, input_text, extra)
+                if (provider, model) in self._fixed_temperature_models:
+                    payload.pop("temperature")
                 body = json.dumps(payload).encode("utf-8")
                 req = request.Request(endpoint, data=body, headers=headers, method="POST")
                 with request.urlopen(req, timeout=60) as resp:
                     return resp.read().decode("utf-8")
 
-            attempts = build_reasoning_attempts(provider)
-            for index, options in enumerate(attempts):
-                try:
-                    raw = post(options)
-                    break
-                except error.HTTPError as exc:
-                    if index == len(attempts) - 1:
-                        raise
+            attempts = build_reasoning_attempts(provider, level)
+            choice_key = (provider, model, level)
+
+            def ask() -> tuple[str, str, str]:
+                index = self._reasoning_choice.get(choice_key, 0)
+                while True:
                     try:
-                        detail = exc.read().decode("utf-8", errors="ignore")
-                    except Exception:
-                        detail = ""
-                    if not is_reasoning_option_rejected(exc.code, detail):
-                        raise error.HTTPError(
-                            exc.url, exc.code, exc.msg, exc.headers, io.BytesIO(detail.encode("utf-8"))
-                        ) from exc
-            data = json.loads(raw)
-            text = parse_text_from_response(data)
+                        raw = post(attempts[index])
+                        self._reasoning_choice[choice_key] = index
+                        break
+                    except error.HTTPError as exc:
+                        try:
+                            detail = exc.read().decode("utf-8", errors="ignore")
+                        except Exception:
+                            detail = ""
+                        fixed_temperature = (provider, model) in self._fixed_temperature_models
+                        if exc.code in (400, 422) and "temperature" in detail.lower() and not fixed_temperature:
+                            self._fixed_temperature_models.add((provider, model))
+                        elif is_reasoning_option_rejected(exc.code, detail) and index < len(attempts) - 1:
+                            index += 1
+                        else:
+                            raise error.HTTPError(
+                                exc.url, exc.code, exc.msg, exc.headers, io.BytesIO(detail.encode("utf-8"))
+                            ) from exc
+                data = json.loads(raw)
+                finish = str((data.get("choices") or [{}])[0].get("finish_reason") or "")
+                return parse_text_from_response(data), finish, raw
+
+            text, finish, raw = ask()
+            if check_length and is_implausible_refinement(input_text, text, finish):
+                text, finish, raw = ask()
+                if is_implausible_refinement(input_text, text, finish):
+                    # Losing words is worse than leaving them unpolished.
+                    self.root.after(0, self._use_original_text, pipeline_token, input_text)
+                    return
             if not text:
                 raise RuntimeError(f"No text returned from model. Raw response: {raw[:1000]}")
             self.root.after(0, self._set_output, pipeline_token, text, "Refine completed.")
@@ -4150,6 +4237,13 @@ class RefineApp:
             self.root.after(0, self._set_error, pipeline_token, f"HTTP {exc.code}: {detail}")
         except Exception as exc:
             self.root.after(0, self._set_error, pipeline_token, str(exc))
+
+    def _use_original_text(self, pipeline_token, text: str) -> None:
+        if pipeline_token is not None and pipeline_token != self._pipeline_token:
+            return
+        message = self._t("refine_incomplete")
+        self._set_output(pipeline_token, text, message)
+        self._notify(message, seconds=6)
 
     def _set_output(self, pipeline_token, text: str, status: str) -> None:
         if pipeline_token is not None and pipeline_token != self._pipeline_token:

@@ -19,11 +19,6 @@ class KnownTermTests(unittest.TestCase):
         for text in ("https://github.com/a/b", "deepseek/deepseek-v4.1-flash", "claude-code", "dance class", "github.io", "neon light"):
             self.assertEqual(app_mod.fix_known_terms(text), text)
 
-    def test_whisper_hint_keeps_user_terms_and_fits(self) -> None:
-        hint = app_mod.build_whisper_hint(["MyBrand"], lambda value: len(value) // 3)
-        self.assertTrue(hint.startswith("MyBrand, GitHub, Cloudflare"))
-        self.assertLessEqual(len(hint) // 3, app_mod.WHISPER_HINT_TOKENS)
-
 
 class PromptUpgradeTests(unittest.TestCase):
     def load(self, saved: dict, old_hashes=None) -> tuple[dict, bool]:
