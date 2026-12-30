@@ -2,8 +2,6 @@ import threading
 import unittest
 from types import SimpleNamespace
 
-import numpy as np
-
 from app import RefineApp, is_sparse_transcript, whisper_token_limit
 
 
@@ -23,7 +21,7 @@ class TranscriptionTests(unittest.TestCase):
         app._get_whisper_model = lambda _name: Model()
         app._set_transcript_to_input = lambda _token, text, _refine: done.append(text)
         app.root = SimpleNamespace(after=lambda _delay, func, *args: func(*args))
-        app._transcribe_worker(1, np.ones(16000 * 20, np.float32), 16000, "medium", "zh", True)
+        app._transcribe_worker(1, [0.1] * (16000 * 20), 16000, "medium", "zh", True)
         return done[0], calls
 
     def test_no_prompt_is_sent_because_it_makes_whisper_drop_speech(self) -> None:
