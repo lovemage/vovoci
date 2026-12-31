@@ -10,7 +10,7 @@
 
 ![VOVOCI](./site/hero-en.webp)
 
-[![Version](https://img.shields.io/badge/version-0.1.12-blue)](https://github.com/lovemage/vovoci/releases)
+[![Version](https://img.shields.io/badge/version-0.1.13-blue)](https://github.com/lovemage/vovoci/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green)](./LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4C8BF5)](https://github.com/lovemage/vovoci)
 [![Downloads](https://img.shields.io/github/downloads/lovemage/vovoci/total)](https://github.com/lovemage/vovoci/releases)
@@ -19,7 +19,7 @@ Languages: [English](README.md) | [繁體中文](README.zh-TW.md) | [简体中�
 
 </div>
 
-## v0.1.12 새로운 기능
+## v0.1.13 새로운 기능
 
 **말은 당신이, 정리는 VOVOCI가.**
 
@@ -31,7 +31,7 @@ Languages: [English](README.md) | [繁體中文](README.zh-TW.md) | [简体中�
 - **클릭 한 번으로 업데이트** — 새 버전이 나오면 배너가 나타납니다. Windows에서는 클릭하면 다운로드와 검증 후 다시 열리고, macOS와 Linux에서는 다운로드 페이지가 열립니다.
 - **더 작은 창, 다크 모드** — 창이 차지하는 화면 공간이 60% 줄었고, 다크 모드는 클릭 한 번이면 됩니다.
 
-v0.1.12 수정: 길게 말했는데 오래 기다린 뒤 한두 단어만 나오던 문제를 해결했습니다.
+v0.1.13 수정: 업데이트가 100%에서 멈추고 다시 열리지 않던 문제를 해결했습니다. 모델이 응답하지 않으면 계속 기다리지 않고 원래 말한 내용을 그대로 입력합니다.
 
 ![VOVOCI](./site/parrot-states-en.webp)
 
@@ -66,9 +66,9 @@ graph LR
 
 | 플랫폼 | 패키지 | Release | 사용 방법 |
 |:---|:---|:---|:---|
-| Windows | `VOVOCI-portable-0.1.12.zip` 또는 `VOVOCI-Setup-0.1.12.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | ZIP 압축을 풀고 첫 실행 도구를 실행하거나 설치 프로그램을 시작합니다. |
-| macOS | `VOVOCI-macOS-0.1.12-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | `VOVOCI.app`을 `Applications`로 옮기고 Gatekeeper 경고 시 우클릭하여 `열기`를 선택합니다. |
-| Linux x86_64 | `VOVOCI-Linux-0.1.12-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 압축을 풀고 `VOVOCI/VOVOCI`를 실행합니다. 데스크톱 환경에 따라 입력 보조 도구가 필요할 수 있습니다. |
+| Windows | `VOVOCI-portable-0.1.13.zip` 또는 `VOVOCI-Setup-0.1.13.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | ZIP 압축을 풀고 첫 실행 도구를 실행하거나 설치 프로그램을 시작합니다. |
+| macOS | `VOVOCI-macOS-0.1.13-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | `VOVOCI.app`을 `Applications`로 옮기고 Gatekeeper 경고 시 우클릭하여 `열기`를 선택합니다. |
+| Linux x86_64 | `VOVOCI-Linux-0.1.13-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 압축을 풀고 `VOVOCI/VOVOCI`를 실행합니다. 데스크톱 환경에 따라 입력 보조 도구가 필요할 수 있습니다. |
 
 ### 메인테이너 릴리스 절차
 
@@ -76,13 +76,13 @@ graph LR
 
 1. source 변경 사항을 `lovemage/vovoci` 에 commit 하고 push 합니다. `site/` 와 모든 언어의 README 를 반드시 포함합니다.
 2. `site/` 변경 사항을 `main` 에 push 하면 `site-deploy` workflow 가 `site/` 를 Cloudflare Worker `vovoci`(정적 에셋, 설정은 `wrangler.jsonc`)에 배포하여 `https://vovoci.com` 에 반영합니다. repo secrets 에 `CLOUDFLARE_API_TOKEN` 과 `CLOUDFLARE_ACCOUNT_ID` 가 필요하며, 수동 배포는 저장소 루트에서 `npx wrangler@4 deploy` 를 실행합니다.
-3. 일치하는 version tag(예: `v0.1.12`)를 push하거나 `release` workflow를 `release_version=0.1.12`로 수동 실행합니다.
+3. 일치하는 version tag(예: `v0.1.13`)를 push하거나 `release` workflow를 `release_version=0.1.13`로 수동 실행합니다.
 4. Workflow는 `APP_VERSION` 확인, 테스트, 3개 플랫폼 빌드를 수행하고 `lovemage/vovoci` Releases에 게시합니다.
 5. Windows installer/portable ZIP, macOS DMG, Linux x86_64 archive가 Release에 있는지 확인한 뒤 `https://vovoci.com`이 최신 사이트를 표시하는지 확인합니다.
 
 ### 포터블 (권장)
 
-1. [Releases](https://github.com/lovemage/vovoci/releases/latest)에서 `VOVOCI-portable-0.1.12.zip`을 다운로드합니다
+1. [Releases](https://github.com/lovemage/vovoci/releases/latest)에서 `VOVOCI-portable-0.1.13.zip`을 다운로드합니다
 2. 압축을 풀고 `Run-VOVOCI-First-Time.cmd`를 실행합니다
 3. `VOVOCI.exe`를 실행합니다
 

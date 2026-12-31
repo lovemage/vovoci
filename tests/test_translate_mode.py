@@ -61,7 +61,7 @@ class TranslateModeTests(unittest.TestCase):
         app.status_var = _Var("")
         app._set_error = lambda token, message: errors.append((token, message))
 
-        app._abort_refine(7, "Missing API Key", "Please enter your API key.")
+        app._abort_refine(7, "Please enter your API key.")
 
         self.assertEqual(errors, [(7, "Please enter your API key.")])
 

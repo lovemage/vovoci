@@ -16,7 +16,7 @@ $ProjectRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $ProjectRoot
 
 if (-not $Version -or [string]::IsNullOrWhiteSpace($Version)) {
-  $defaultVersion = "0.1.12"
+  $defaultVersion = "0.1.13"
   $agentPath = Join-Path $ProjectRoot ".agent"
   if (Test-Path $agentPath) {
     try {

@@ -100,7 +100,7 @@ HEALTH_CHECK_INTERVAL_MS = 3 * 60 * 60 * 1000
 HEALTH_RETRY_INTERVAL_MS = 60 * 1000
 ALERT_ORDER = ("parts", "model", "microphone", "permission", "api_key", "update")
 OVERLAY_POSITION_OPTIONS = ["Left Bottom", "Center Bottom", "Right Bottom"]
-APP_VERSION = "0.1.12"
+APP_VERSION = "0.1.13"
 GITHUB_SOURCE_REPO = "lovemage/vovoci"
 GITHUB_RELEASE_REPO = "lovemage/vovoci"
 GITHUB_API = f"https://api.github.com/repos/{GITHUB_RELEASE_REPO}"
@@ -397,6 +397,30 @@ REASONING_LEVELS = ["off", "low", "medium", "high"]
 DEFAULT_REASONING_LEVEL = "low"
 
 
+# Longest wait for a refinement, in seconds; longer texts get more (see refine_time_limit).
+REFINE_TIME_LIMITS = {"off": 45, "low": 45, "medium": 60, "high": 90}
+# How long an update waits for a transcription or refinement that is still running.
+UPDATE_BUSY_WAIT_SEC = 60
+
+
+def refine_time_limit(level: str, text_length: int, is_local: bool = False) -> float:
+    """Return the seconds a refinement may take; local models are slow and get the longest limit."""
+    return REFINE_TIME_LIMITS["high" if is_local else level] + text_length / 20
+
+
+def read_response(response, deadline: float) -> bytes:
+    """Read a reply, but stop at the deadline.
+
+    A socket timeout is not enough: OpenRouter sends blank data to keep a waiting connection open.
+    """
+    parts = []
+    while chunk := response.read1(1 << 16):
+        parts.append(chunk)
+        if time.monotonic() > deadline:
+            raise TimeoutError("refine deadline")
+    return b"".join(parts)
+
+
 def build_reasoning_attempts(provider: str, level: str = DEFAULT_REASONING_LEVEL) -> list[dict]:
     """Request options to try in order, ending with the provider's own default.
 
@@ -676,6 +700,42 @@ UI_STRINGS = {
         "update_available": "{version} is available. Click here to update.",
         "update_confirm": "Update to {version} now? VOVOCI downloads it and restarts by itself.",
         "update_downloading": "Downloading {version} ... {percent}%",
+        "edit": "Edit",
+        "done": "Done",
+        "refined_text": "Refined Text",
+        "apply_copy": "Apply & Copy",
+        "tab_general": "General",
+        "tab_translate": "Translate",
+        "tab_stt": "Speech",
+        "refining": "Refining ...",
+        "refine_done": "Refine completed.",
+        "refine_timeout": "The model took too long to answer.",
+        "error_title": "Error",
+        "need_api_key": "Please enter your API key.",
+        "need_model": "Please select or enter a model.",
+        "need_text": "No text found. Use the dictation hotkey or copy text to the clipboard.",
+        "need_api_base": "Please enter the API base URL.",
+        "prompt_invalid": "The system prompt must be valid JSON.",
+        "term_updated": "Updated term: {term}",
+        "term_added": "Added term: {term}",
+        "term_removed": "Removed term: {term}",
+        "file_failed": "Failed to read file: {error}",
+        "file_loaded": "Loaded {count} terms. Click Import to Vocabulary to add them.",
+        "copy_failed": "Copy failed: {error}",
+        "paste_failed": "Auto paste failed: {error}",
+        "no_caret": "No text field found, so the text is shown in a window.",
+        "copied_paste_manually": "Copied. Press Ctrl+V in the target window.",
+        "models_refreshed": "Model list refreshed.",
+        "hotkey_ready": "Hotkey ready: hold {key} to record.",
+        "capture_cancelled": "Previous recording cancelled. Starting a new one.",
+        "recording_failed": "Recording failed: {error}",
+        "stt_failed": "Speech recognition failed: {error}",
+        "no_console": "No website is set for {provider}.",
+        "console_opened": "Opened website: {provider}",
+        "error_404": "The model \"{model}\" was not found (HTTP 404). It may have been renamed or removed. Please select another model.",
+        "error_auth": "{provider} refused the API key (HTTP {code}). Please check the key.",
+        "update_installing": "Installing {version}; VOVOCI will restart by itself ...",
+        "update_waiting": "{version} is ready; VOVOCI will restart when the current dictation is finished ...",
         "update_failed": "Update failed: {error}",
         "update_latest": "You have the latest version ({version}).",
         "update_checking": "Checking for updates ...",
@@ -711,7 +771,7 @@ UI_STRINGS = {
         "check_permissions": "系統檢查",
         "settings": "進階",
         "github": "GitHub",
-        "run_refine": "執行 Refi",
+        "run_refine": "執行 AI 修正",
         "add_update_term": "新增 / 更新詞彙",
         "remove_selected": "刪除所選",
         "clear_term_fields": "清空欄位",
@@ -730,13 +790,13 @@ UI_STRINGS = {
         "note": "備註（可選）",
         "ready": "就緒",
         "local_stt": "本機 STT",
-        "refine_prompt": "Refi Prompt",
+        "refine_prompt": "修正提示詞",
         "history": "歷史紀錄",
         "show_settings": "顯示設定",
         "hide_settings": "收合設定",
         "term_scanner": "詞彙掃描",
         "enable_local_stt": "啟用本機 STT",
-        "auto_refine": "STT 後自動 Refi",
+        "auto_refine": "語音辨識後自動 AI 修正",
         "reasoning_level": "模型思考強度",
         "reasoning_help": "一般使用選「低」就好。「高」能改正更多聽錯的字，但等待較久；「關閉」最快。",
         "reasoning_off": "關閉（最快）",
@@ -759,7 +819,7 @@ UI_STRINGS = {
         "primary_language": "主要語言",
         "secondary_languages": "第二語言（逗號代碼）",
         "secondary_languages_help": "可選，預設留空。僅在混語時填入 ISO 代碼（如 en,ja,ko）；過多語言會降低準確率。",
-        "system_prompt": "System Prompt JSON for Refi",
+        "system_prompt": "AI 修正提示詞（JSON）",
         "use_strict_prompt": "設為預設",
         "history_label": "原始文字歷史（最新在前）",
         "history_copied_short": "已複製",
@@ -791,9 +851,9 @@ UI_STRINGS = {
         "default_prompt_applied": "已套用預設 Prompt。",
         "history_cleared": "歷史已清空。",
         "history_copied": "已複製歷史中的原始文字。",
-        "recording_title": "Listening ...",
+        "recording_title": "錄音中 ...",
         "recording_hint": "放開以轉寫",
-        "translate_recording_title": "Translating, Listening ...",
+        "translate_recording_title": "翻譯錄音中 ...",
         "translate_recording_hint": "放開以翻譯",
         "processing_title": "vovocing",
         "processing_hint": "正在轉寫語音",
@@ -805,8 +865,8 @@ UI_STRINGS = {
         "stt_model_load_failed": "STT 模型載入失敗：{error}",
         "running_checks": "正在執行系統檢查...",
         "checks_completed": "系統檢查完成。",
-        "refine_running": "Refi 執行中...",
-        "refine_failed": "Refi 失敗。",
+        "refine_running": "AI 修正中...",
+        "refine_failed": "AI 修正失敗。",
         "hotkey_disabled": "熱鍵不可用：請安裝熱鍵相依（Windows 用 `keyboard`，macOS/Linux 用 `pynput`）。",
         "stt_requires": "本機 STT 需要 `sounddevice` 與 `numpy`。",
         "no_input_device": "找不到輸入裝置，請檢查麥克風設定。",
@@ -821,6 +881,42 @@ UI_STRINGS = {
         "update_available": "{version} 可以更新，點這裡立即更新",
         "update_confirm": "要現在更新到 {version} 嗎？下載完成後會自動重新開啟。",
         "update_downloading": "正在下載 {version} ... {percent}%",
+        "edit": "編輯",
+        "done": "完成",
+        "refined_text": "修正後文字",
+        "apply_copy": "套用並複製",
+        "tab_general": "一般",
+        "tab_translate": "翻譯",
+        "tab_stt": "語音辨識",
+        "refining": "正在修正文字 ...",
+        "refine_done": "文字修正完成。",
+        "refine_timeout": "模型太久沒有回應。",
+        "error_title": "發生錯誤",
+        "need_api_key": "請輸入 API Key。",
+        "need_model": "請選擇或輸入模型。",
+        "need_text": "找不到文字。請用說話熱鍵輸入，或先複製文字。",
+        "need_api_base": "請輸入 API Base URL。",
+        "prompt_invalid": "提示詞必須是正確的 JSON 格式。",
+        "term_updated": "已更新詞彙：{term}",
+        "term_added": "已新增詞彙：{term}",
+        "term_removed": "已移除詞彙：{term}",
+        "file_failed": "讀取檔案失敗：{error}",
+        "file_loaded": "已讀取 {count} 個詞彙，請按匯入按鈕加入。",
+        "copy_failed": "複製失敗：{error}",
+        "paste_failed": "自動貼上失敗：{error}",
+        "no_caret": "找不到輸入位置，改用視窗顯示文字。",
+        "copied_paste_manually": "文字已複製到剪貼簿，請到目標視窗按 Ctrl+V 貼上。",
+        "models_refreshed": "模型清單已更新。",
+        "hotkey_ready": "熱鍵已就緒：按住 {key} 說話。",
+        "capture_cancelled": "已取消上一段錄音，重新開始。",
+        "recording_failed": "錄音失敗：{error}",
+        "stt_failed": "語音辨識失敗：{error}",
+        "no_console": "{provider} 沒有設定網站。",
+        "console_opened": "已開啟網站：{provider}",
+        "error_404": "找不到模型「{model}」（HTTP 404），可能已改名或下架，請改選其他模型。",
+        "error_auth": "{provider} 不接受這組 API Key（HTTP {code}），請檢查 API Key。",
+        "update_installing": "正在安裝 {version}，完成後會自動重新開啟 ...",
+        "update_waiting": "{version} 已下載完成，等目前的聽寫結束後會自動重新開啟 ...",
         "update_failed": "更新失敗：{error}",
         "update_latest": "目前已是最新版本（{version}）。",
         "update_checking": "正在檢查更新 ...",
@@ -856,7 +952,7 @@ UI_STRINGS = {
         "check_permissions": "システムチェック",
         "settings": "詳細",
         "github": "GitHub",
-        "run_refine": "Refi 実行",
+        "run_refine": "AI 補正を実行",
         "add_update_term": "用語を追加 / 更新",
         "remove_selected": "選択を削除",
         "clear_term_fields": "入力をクリア",
@@ -875,13 +971,13 @@ UI_STRINGS = {
         "note": "メモ（任意）",
         "ready": "準備完了",
         "local_stt": "ローカル STT",
-        "refine_prompt": "Refi Prompt",
+        "refine_prompt": "補正プロンプト",
         "history": "履歴",
         "show_settings": "設定を表示",
         "hide_settings": "設定を隠す",
         "term_scanner": "用語スキャナー",
         "enable_local_stt": "ローカル STT を有効化",
-        "auto_refine": "STT 後に自動 Refi",
+        "auto_refine": "音声認識後に自動で AI 補正",
         "reasoning_level": "思考の強さ",
         "reasoning_help": "普段は「低」で十分です。「高」は聞き間違いをより多く直せますが時間がかかり、「オフ」が最速です。",
         "reasoning_off": "オフ",
@@ -904,7 +1000,7 @@ UI_STRINGS = {
         "primary_language": "主言語",
         "secondary_languages": "第2言語（カンマ区切り）",
         "secondary_languages_help": "任意（初期値は空）。混在音声時のみ ISO コード（例: en,ja,ko）を指定してください。",
-        "system_prompt": "System Prompt JSON for Refi",
+        "system_prompt": "AI 補正プロンプト (JSON)",
         "use_strict_prompt": "デフォルトに戻す",
         "history_label": "原文履歴（新しい順）",
         "history_copied_short": "コピー済み",
@@ -936,9 +1032,9 @@ UI_STRINGS = {
         "default_prompt_applied": "デフォルト Prompt を適用しました。",
         "history_cleared": "履歴をクリアしました。",
         "history_copied": "履歴の原文テキストをコピーしました。",
-        "recording_title": "Listening ...",
+        "recording_title": "録音中 ...",
         "recording_hint": "離して文字起こし",
-        "translate_recording_title": "Translating, Listening ...",
+        "translate_recording_title": "翻訳用に録音中 ...",
         "translate_recording_hint": "離して翻訳",
         "processing_title": "vovocing",
         "processing_hint": "音声を文字起こし中",
@@ -950,8 +1046,8 @@ UI_STRINGS = {
         "stt_model_load_failed": "STT モデル読み込み失敗: {error}",
         "running_checks": "システムチェック実行中...",
         "checks_completed": "システムチェック完了。",
-        "refine_running": "Refi 実行中...",
-        "refine_failed": "Refi 失敗。",
+        "refine_running": "AI 補正中...",
+        "refine_failed": "AI 補正に失敗しました。",
         "hotkey_disabled": "ホットキー無効: 依存関係をインストールしてください（Windows は `keyboard`、macOS/Linux は `pynput`）。",
         "stt_requires": "ローカル STT には `sounddevice` と `numpy` が必要です。",
         "no_input_device": "入力デバイスが見つかりません。マイク設定を確認してください。",
@@ -966,6 +1062,42 @@ UI_STRINGS = {
         "update_available": "{version} に更新できます。ここをクリックして更新",
         "update_confirm": "{version} に更新しますか？ダウンロード後に自動で再起動します。",
         "update_downloading": "{version} をダウンロード中 ... {percent}%",
+        "edit": "編集",
+        "done": "完了",
+        "refined_text": "補正後のテキスト",
+        "apply_copy": "適用してコピー",
+        "tab_general": "一般",
+        "tab_translate": "翻訳",
+        "tab_stt": "音声認識",
+        "refining": "テキストを補正中 ...",
+        "refine_done": "補正が完了しました。",
+        "refine_timeout": "モデルの応答に時間がかかりすぎました。",
+        "error_title": "エラー",
+        "need_api_key": "API Key を入力してください。",
+        "need_model": "モデルを選択または入力してください。",
+        "need_text": "テキストがありません。音声入力するか、テキストをコピーしてください。",
+        "need_api_base": "API Base URL を入力してください。",
+        "prompt_invalid": "プロンプトは正しい JSON 形式にしてください。",
+        "term_updated": "用語を更新しました: {term}",
+        "term_added": "用語を追加しました: {term}",
+        "term_removed": "用語を削除しました: {term}",
+        "file_failed": "ファイルを読み込めませんでした: {error}",
+        "file_loaded": "{count} 件の用語を読み込みました。インポートボタンで追加してください。",
+        "copy_failed": "コピーに失敗しました: {error}",
+        "paste_failed": "自動貼り付けに失敗しました: {error}",
+        "no_caret": "入力欄が見つからないため、ウィンドウに表示します。",
+        "copied_paste_manually": "コピーしました。貼り付け先で Ctrl+V を押してください。",
+        "models_refreshed": "モデル一覧を更新しました。",
+        "hotkey_ready": "ホットキーの準備完了: {key} を押しながら話してください。",
+        "capture_cancelled": "前の録音を取り消し、新しく開始します。",
+        "recording_failed": "録音に失敗しました: {error}",
+        "stt_failed": "音声認識に失敗しました: {error}",
+        "no_console": "{provider} のサイトは設定されていません。",
+        "console_opened": "サイトを開きました: {provider}",
+        "error_404": "モデル「{model}」が見つかりません (HTTP 404)。名前の変更または提供終了の可能性があります。別のモデルを選択してください。",
+        "error_auth": "{provider} が API Key を拒否しました (HTTP {code})。API Key を確認してください。",
+        "update_installing": "{version} をインストール中です。完了後に自動で再起動します ...",
+        "update_waiting": "{version} の準備ができました。現在の音声入力が終わると自動で再起動します ...",
         "update_failed": "更新に失敗しました: {error}",
         "update_latest": "最新バージョンです（{version}）。",
         "update_checking": "更新を確認中 ...",
@@ -1001,7 +1133,7 @@ UI_STRINGS = {
         "check_permissions": "시스템 점검",
         "settings": "고급",
         "github": "GitHub",
-        "run_refine": "Refi 실행",
+        "run_refine": "AI 교정 실행",
         "add_update_term": "용어 추가 / 수정",
         "remove_selected": "선택 삭제",
         "clear_term_fields": "입력 초기화",
@@ -1020,13 +1152,13 @@ UI_STRINGS = {
         "note": "메모(선택)",
         "ready": "준비 완료",
         "local_stt": "로컬 STT",
-        "refine_prompt": "Refi Prompt",
+        "refine_prompt": "교정 프롬프트",
         "history": "기록",
         "show_settings": "설정 표시",
         "hide_settings": "설정 숨기기",
         "term_scanner": "용어 스캐너",
         "enable_local_stt": "로컬 STT 사용",
-        "auto_refine": "STT 후 자동 Refi",
+        "auto_refine": "음성 인식 후 자동 AI 교정",
         "reasoning_level": "사고 강도",
         "reasoning_help": "평소에는 「낮음」이면 충분합니다. 「높음」은 잘못 들은 단어를 더 많이 고치지만 오래 걸리고, 「끄기」가 가장 빠릅니다.",
         "reasoning_off": "끄기",
@@ -1049,7 +1181,7 @@ UI_STRINGS = {
         "primary_language": "기본 언어",
         "secondary_languages": "보조 언어(콤마 코드)",
         "secondary_languages_help": "선택사항(기본은 비움). 혼합 발화 시에만 ISO 코드(예: en,ja,ko)를 입력하세요.",
-        "system_prompt": "System Prompt JSON for Refi",
+        "system_prompt": "AI 교정 프롬프트 (JSON)",
         "use_strict_prompt": "기본값 적용",
         "history_label": "원문 텍스트 기록(최신순)",
         "history_copied_short": "복사됨",
@@ -1081,9 +1213,9 @@ UI_STRINGS = {
         "default_prompt_applied": "기본 Prompt를 적용했습니다.",
         "history_cleared": "기록을 지웠습니다.",
         "history_copied": "기록의 원문 텍스트를 복사했습니다.",
-        "recording_title": "Listening ...",
+        "recording_title": "녹음 중 ...",
         "recording_hint": "놓으면 전사",
-        "translate_recording_title": "Translating, Listening ...",
+        "translate_recording_title": "번역용 녹음 중 ...",
         "translate_recording_hint": "놓으면 번역",
         "processing_title": "vovocing",
         "processing_hint": "음성 전사 중",
@@ -1095,8 +1227,8 @@ UI_STRINGS = {
         "stt_model_load_failed": "STT 모델 로드 실패: {error}",
         "running_checks": "시스템 점검 실행 중...",
         "checks_completed": "시스템 점검 완료.",
-        "refine_running": "Refi 실행 중...",
-        "refine_failed": "Refi 실패.",
+        "refine_running": "AI 교정 중...",
+        "refine_failed": "AI 교정에 실패했습니다.",
         "hotkey_disabled": "단축키 비활성: 의존성을 설치하세요 (Windows `keyboard`, macOS/Linux `pynput`).",
         "stt_requires": "로컬 STT에는 `sounddevice`와 `numpy`가 필요합니다.",
         "no_input_device": "입력 장치를 찾을 수 없습니다. 마이크 설정을 확인하세요.",
@@ -1111,6 +1243,42 @@ UI_STRINGS = {
         "update_available": "{version} 업데이트가 있습니다. 여기를 클릭해 업데이트하세요",
         "update_confirm": "지금 {version}(으)로 업데이트할까요? 다운로드 후 자동으로 다시 시작합니다.",
         "update_downloading": "{version} 다운로드 중 ... {percent}%",
+        "edit": "편집",
+        "done": "완료",
+        "refined_text": "교정된 텍스트",
+        "apply_copy": "적용 후 복사",
+        "tab_general": "일반",
+        "tab_translate": "번역",
+        "tab_stt": "음성 인식",
+        "refining": "텍스트 교정 중 ...",
+        "refine_done": "교정이 완료되었습니다.",
+        "refine_timeout": "모델 응답이 너무 오래 걸렸습니다.",
+        "error_title": "오류",
+        "need_api_key": "API Key를 입력하세요.",
+        "need_model": "모델을 선택하거나 입력하세요.",
+        "need_text": "텍스트가 없습니다. 음성으로 입력하거나 텍스트를 복사하세요.",
+        "need_api_base": "API Base URL을 입력하세요.",
+        "prompt_invalid": "프롬프트는 올바른 JSON 형식이어야 합니다.",
+        "term_updated": "용어를 수정했습니다: {term}",
+        "term_added": "용어를 추가했습니다: {term}",
+        "term_removed": "용어를 삭제했습니다: {term}",
+        "file_failed": "파일을 읽지 못했습니다: {error}",
+        "file_loaded": "용어 {count}개를 읽었습니다. 가져오기 버튼을 눌러 추가하세요.",
+        "copy_failed": "복사 실패: {error}",
+        "paste_failed": "자동 붙여넣기 실패: {error}",
+        "no_caret": "입력란을 찾지 못해 창에 표시합니다.",
+        "copied_paste_manually": "복사했습니다. 대상 창에서 Ctrl+V를 누르세요.",
+        "models_refreshed": "모델 목록을 새로 고쳤습니다.",
+        "hotkey_ready": "단축키 준비 완료: {key}를 누른 채 말하세요.",
+        "capture_cancelled": "이전 녹음을 취소하고 새로 시작합니다.",
+        "recording_failed": "녹음 실패: {error}",
+        "stt_failed": "음성 인식 실패: {error}",
+        "no_console": "{provider}의 사이트가 설정되어 있지 않습니다.",
+        "console_opened": "사이트를 열었습니다: {provider}",
+        "error_404": "모델 \"{model}\"을(를) 찾을 수 없습니다(HTTP 404). 이름이 바뀌었거나 제공이 종료되었을 수 있습니다. 다른 모델을 선택하세요.",
+        "error_auth": "{provider}에서 API Key를 거부했습니다(HTTP {code}). API Key를 확인하세요.",
+        "update_installing": "{version} 설치 중입니다. 완료되면 자동으로 다시 시작합니다 ...",
+        "update_waiting": "{version} 준비가 끝났습니다. 현재 받아쓰기가 끝나면 자동으로 다시 시작합니다 ...",
         "update_failed": "업데이트 실패: {error}",
         "update_latest": "최신 버전입니다({version}).",
         "update_checking": "업데이트 확인 중 ...",
@@ -1419,11 +1587,17 @@ class RefineApp:
         c = self.colors
         edges = {"bordercolor": c["line"], "lightcolor": c["line"], "darkcolor": c["line"]}
         style.configure("App.TEntry", foreground=c["ink"], insertcolor=c["ink"])
-        style.map("App.TEntry", fieldbackground=[("readonly", c["surface"])], foreground=[("readonly", c["ink"])])
+        style.map(
+            "App.TEntry",
+            fieldbackground=[("disabled", c["surface"]), ("readonly", c["surface"])],
+            foreground=[("disabled", c["muted"]), ("readonly", c["ink"])],
+        )
         style.configure("App.TCombobox", foreground=c["ink"], background=c["button"], arrowcolor=c["ink"], **edges)
         style.map(
             "App.TCombobox",
-            fieldbackground=[("readonly", c["field"])], foreground=[("readonly", c["ink"])],
+            fieldbackground=[("disabled", c["surface"]), ("readonly", c["field"])],
+            foreground=[("disabled", c["muted"]), ("readonly", c["ink"])],
+            arrowcolor=[("disabled", c["surface"])],
             selectbackground=[("readonly", c["field"])], selectforeground=[("readonly", c["ink"])],
             background=[("active", c["button_active"])],
         )
@@ -1465,48 +1639,46 @@ class RefineApp:
         except Exception:
             pass
 
-    def _set_edit_button_idle(self, btn) -> None:
-        if btn is None:
-            return
-        btn.configure(image="", text="✏ Edit", width=self._action_btn_width)
+    def _set_edit_button(self, btn, editing: bool) -> None:
+        text = f"✓ {self._t('done')}" if editing else f"✏ {self._t('edit')}"
+        btn.configure(image="", text=text, width=self._action_btn_width)
 
     def _set_api_base_edit_mode(self, enabled: bool) -> None:
+        """Unlock the API base field, or lock it so it cannot be changed by accident."""
         self._api_base_editing = enabled
-        try:
-            if self._api_base_entry is not None and self._api_base_entry.winfo_exists():
-                self._api_base_entry.configure(state="normal" if enabled else "readonly")
-                if enabled:
-                    self._api_base_entry.focus_set()
-                    self._api_base_entry.icursor(tk.END)
-            if self._api_base_edit_btn is not None and self._api_base_edit_btn.winfo_exists():
-                if enabled:
-                    self._api_base_edit_btn.configure(image="", text="✓ Done", width=self._action_btn_width)
-                else:
-                    self._set_edit_button_idle(self._api_base_edit_btn)
-        except Exception:
-            pass
+        self._api_base_entry.configure(state="normal" if enabled else "disabled")
+        self._set_edit_button(self._api_base_edit_btn, enabled)
+        if enabled:
+            self._api_base_entry.focus_set()
+            self._api_base_entry.icursor(tk.END)
 
     def _set_model_edit_mode(self, enabled: bool) -> None:
+        """Unlock the model list and its search, or lock both ("readonly" would still open the list)."""
         self._model_editing = enabled
-        try:
-            if self.model_combo is not None and self.model_combo.winfo_exists():
-                self.model_combo.configure(state="normal" if enabled else "readonly")
-                if enabled:
-                    self.model_combo.focus_set()
-                    self.model_combo.icursor(tk.END)
-            if self._model_edit_btn is not None and self._model_edit_btn.winfo_exists():
-                if enabled:
-                    self._model_edit_btn.configure(image="", text="✓ Done", width=self._action_btn_width)
-                else:
-                    self._set_edit_button_idle(self._model_edit_btn)
-        except Exception:
-            pass
+        state = "normal" if enabled else "disabled"
+        self.model_combo.configure(state=state)
+        self._model_search_entry.configure(state=state)
+        self._set_edit_button(self._model_edit_btn, enabled)
+        if enabled:
+            self.model_combo.focus_set()
+            self.model_combo.icursor(tk.END)
 
     def _toggle_api_base_edit(self) -> None:
-        self._set_api_base_edit_mode(not self._api_base_editing)
+        editing = not self._api_base_editing
+        self._set_api_base_edit_mode(editing)
+        if not editing:
+            self._persist_active_provider_profile()
+            provider = self._active_provider or DEFAULT_PROVIDER
+            self._apply_provider_profile_to_ui(provider)
+            self._refresh_dynamic_provider_models_async(startup=True, provider=provider)
+            self._save_config(silent=True)
 
     def _toggle_model_edit(self) -> None:
-        self._set_model_edit_mode(not self._model_editing)
+        editing = not self._model_editing
+        self._set_model_edit_mode(editing)
+        if not editing:
+            self.model_search_var.set("")
+            self._on_model_change()
 
     def _update_custom_vocab_toggle_label(self) -> None:
         if self._custom_vocab_toggle_btn is None:
@@ -1632,20 +1804,20 @@ class RefineApp:
         )
 
         ttk.Label(model_frame, text=self._t("api_base_url")).grid(row=2, column=0, sticky="w", padx=(0, 8), pady=2)
-        self._api_base_entry = ttk.Entry(model_frame, textvariable=self.api_base_var, width=56, style="App.TEntry", state="readonly")
+        self._api_base_entry = ttk.Entry(model_frame, textvariable=self.api_base_var, width=56, style="App.TEntry", state="disabled")
         self._api_base_entry.grid(row=2, column=1, sticky="ew", pady=2)
         self._api_base_edit_btn = ttk.Button(model_frame, command=self._toggle_api_base_edit, style="Ghost.TButton")
         self._api_base_edit_btn.grid(row=2, column=2, sticky="e", padx=(8, 0), pady=2)
 
         ttk.Label(model_frame, text=self._t("model_search")).grid(row=3, column=0, sticky="w", padx=(0, 8), pady=2)
-        model_search_entry = ttk.Entry(model_frame, textvariable=self.model_search_var, style="App.TEntry")
-        model_search_entry.grid(row=3, column=1, sticky="ew", pady=2)
-        model_search_entry.bind("<KeyRelease>", self._on_model_search_change)
-        model_search_entry.bind("<Return>", self._open_model_list)
-        model_search_entry.bind("<Down>", self._open_model_list)
+        self._model_search_entry = ttk.Entry(model_frame, textvariable=self.model_search_var, style="App.TEntry")
+        self._model_search_entry.grid(row=3, column=1, sticky="ew", pady=2)
+        self._model_search_entry.bind("<KeyRelease>", self._on_model_search_change)
+        self._model_search_entry.bind("<Return>", self._open_model_list)
+        self._model_search_entry.bind("<Down>", self._open_model_list)
 
         ttk.Label(model_frame, text=self._t("model")).grid(row=4, column=0, sticky="w", padx=(0, 8), pady=2)
-        self.model_combo = ttk.Combobox(model_frame, textvariable=self.model_var, values=DEFAULT_MODELS, state="readonly", style="App.TCombobox")
+        self.model_combo = ttk.Combobox(model_frame, textvariable=self.model_var, values=DEFAULT_MODELS, state="disabled", style="App.TCombobox")
         self.model_combo.grid(row=4, column=1, sticky="ew", pady=2)
         self.model_combo.bind("<<ComboboxSelected>>", self._on_model_change)
         self.model_combo.bind("<FocusOut>", self._on_model_change)
@@ -1689,7 +1861,7 @@ class RefineApp:
         history_tree = ttk.Treeview(history_frame, columns=("datetime", "text", "refined"), show="headings", height=5, style="App.Treeview")
         history_tree.heading("datetime", text=self._t("date_time"), anchor="w")
         history_tree.heading("text", text=f"⌨ {self._t('input_text')}", anchor="w")
-        history_tree.heading("refined", text=f"✨ Refined Text", anchor="w")
+        history_tree.heading("refined", text=f"✨ {self._t('refined_text')}", anchor="w")
         history_tree.column("datetime", width=124, minwidth=110, anchor="w", stretch=False)
         history_tree.column("text", width=220, minwidth=140, anchor="w", stretch=True)
         history_tree.column("refined", width=220, minwidth=140, anchor="w", stretch=True)
@@ -1805,9 +1977,9 @@ class RefineApp:
         tab_translate = ttk.Frame(sub_tabs, style="Surface.TFrame", padding=8)
         tab_stt = ttk.Frame(sub_tabs, style="Surface.TFrame", padding=8)
         tab_prompt = ttk.Frame(sub_tabs, style="Surface.TFrame", padding=8)
-        sub_tabs.add(tab_general, text="General")
-        sub_tabs.add(tab_translate, text="Translate")
-        sub_tabs.add(tab_stt, text="STT")
+        sub_tabs.add(tab_general, text=self._t("tab_general"))
+        sub_tabs.add(tab_translate, text=self._t("tab_translate"))
+        sub_tabs.add(tab_stt, text=self._t("tab_stt"))
         sub_tabs.add(tab_prompt, text=self._t("refine_prompt"))
 
         tab_general.columnconfigure(1, weight=1)
@@ -2081,13 +2253,13 @@ class RefineApp:
         provider = self.provider_var.get().strip() or DEFAULT_PROVIDER
         url = PROVIDER_PORTALS.get(provider, "")
         if not url:
-            self.status_var.set(f"No console URL configured for {provider}.")
+            self.status_var.set(self._t("no_console").format(provider=provider))
             return
         try:
             webbrowser.open(url)
-            self.status_var.set(f"Opened console: {provider}")
+            self.status_var.set(self._t("console_opened").format(provider=provider))
         except Exception as exc:
-            messagebox.showerror("Open Console Error", str(exc))
+            messagebox.showerror(self._t("error_title"), str(exc))
 
     def _open_custom_vocabulary_window(self) -> None:
         if self._custom_vocab_window is not None and self._custom_vocab_window.winfo_exists():
@@ -2190,7 +2362,7 @@ class RefineApp:
             content = Path(path).read_text(encoding="utf-8", errors="ignore")
         except Exception as exc:
             if self._scanner_status_var:
-                self._scanner_status_var.set(f"Failed to read file: {str(exc)[:100]}")
+                self._scanner_status_var.set(self._t("file_failed").format(error=str(exc)[:100]))
             return
         terms = self._parse_md_vocabulary_table(content)
         if self._scanner_term_tree is None:
@@ -2211,7 +2383,7 @@ class RefineApp:
                 tags=(tag,),
             )
         if self._scanner_status_var:
-            self._scanner_status_var.set(f"Loaded {len(terms)} terms from file. Click Import to Vocabulary to add them.")
+            self._scanner_status_var.set(self._t("file_loaded").format(count=len(terms)))
 
     @staticmethod
     def _parse_md_vocabulary_table(content: str) -> list[dict]:
@@ -2305,13 +2477,13 @@ class RefineApp:
             try:
                 normalized = _normalize_prompt_json_text(raw)
             except Exception as exc:
-                messagebox.showerror("Prompt JSON Error", f"System prompt must be valid JSON.\n\n{str(exc)}")
+                messagebox.showerror(self._t("error_title"), f"{self._t('prompt_invalid')}\n\n{exc}")
                 return False
             self.system_prompt_cache = normalized
             try:
                 SYSTEM_PROMPT_JSON_PATH.write_text(normalized, encoding="utf-8")
             except Exception as exc:
-                messagebox.showerror("Save Error", str(exc))
+                messagebox.showerror(self._t("error_title"), str(exc))
                 return False
             self._settings_prompt_text.delete("1.0", "end")
             self._settings_prompt_text.insert("1.0", normalized)
@@ -2413,10 +2585,10 @@ class RefineApp:
         payload = {"term": term, "preferred": preferred, "note": note}
         if existing >= 0:
             self.custom_terms[existing] = payload
-            self.status_var.set(f"Updated term: {term}")
+            self.status_var.set(self._t("term_updated").format(term=term))
         else:
             self.custom_terms.append(payload)
-            self.status_var.set(f"Added term: {term}")
+            self.status_var.set(self._t("term_added").format(term=term))
         self._refresh_term_tree()
         self._save_config()
         self.term_key_var.set("")
@@ -2434,7 +2606,7 @@ class RefineApp:
         removed = self.custom_terms.pop(idx)
         self._refresh_term_tree()
         self._save_config()
-        self.status_var.set(f"Removed term: {removed.get('term', '')}")
+        self.status_var.set(self._t("term_removed").format(term=removed.get("term", "")))
         self._clear_term_fields()
 
     def _build_effective_system_prompt(self) -> str:
@@ -2588,7 +2760,7 @@ class RefineApp:
                     pass
             self._history_status_after_id = self.root.after(1200, lambda: self._history_status_var.set(""))
         except Exception as exc:
-            self.status_var.set(f"Copy failed: {str(exc)[:100]}")
+            self.status_var.set(self._t("copy_failed").format(error=str(exc)[:100]))
 
     def _clear_history(self) -> None:
         self.conversation_history = []
@@ -2805,7 +2977,7 @@ class RefineApp:
         if changed:
             self._save_config(silent=startup)
             if not startup:
-                self.status_var.set("Provider model list refreshed.")
+                self.status_var.set(self._t("models_refreshed"))
 
     def _on_provider_change(self, _event=None) -> None:
         provider = self.provider_var.get().strip() or DEFAULT_PROVIDER
@@ -2815,6 +2987,8 @@ class RefineApp:
 
         self._persist_active_provider_profile()
         self.model_search_var.set("")
+        self._set_api_base_edit_mode(False)
+        self._set_model_edit_mode(False)
         self._apply_provider_profile_to_ui(provider)
         self._active_provider = provider
         self._refresh_dynamic_provider_models_async(provider=provider)
@@ -2889,7 +3063,7 @@ class RefineApp:
             return
         self._hotkey_last_rebind_ts = time.time()
         if not silent:
-            self.status_var.set(f"Hotkey ready: hold {selected_name} to record.")
+            self.status_var.set(self._t("hotkey_ready").format(key=selected_name))
         if schedule_watchdog:
             self._schedule_hotkey_watchdog()
 
@@ -2946,7 +3120,7 @@ class RefineApp:
             if self._is_recording:
                 return
             if self._is_transcribing:
-                self.root.after(0, lambda: self._cancel_active_audio_pipeline("Previous capture cancelled. Starting new recording."))
+                self.root.after(0, lambda: self._cancel_active_audio_pipeline(self._t("capture_cancelled")))
             self.root.after(0, lambda active=translate_combo_active: self._start_recording_if_needed(active))
             return
         self.root.after(0, self._run_refine_from_hotkey)
@@ -3020,7 +3194,7 @@ class RefineApp:
             self._translate_hotkey_active = False
             self._hide_recording_overlay()
             logging.getLogger("vovoci").exception("Recording start failed")
-            self._notify(f"Recording failed: {str(exc)[:140]}", seconds=8)
+            self._notify(self._t("recording_failed").format(error=str(exc)[:140]), seconds=8)
 
     def _audio_callback(self, indata, _frames, _time_info, _status) -> None:
         try:
@@ -3319,7 +3493,7 @@ class RefineApp:
         except Exception as exc:
             if pipeline_token == self._pipeline_token:
                 logging.getLogger("vovoci").exception("Speech recognition failed")
-                err_msg = f"STT failed: {str(exc)[:180]}"
+                err_msg = self._t("stt_failed").format(error=str(exc)[:180])
                 self.root.after(0, self._hide_recording_overlay)
                 self.root.after(0, lambda m=err_msg: self._notify(m, seconds=8))
         finally:
@@ -3356,7 +3530,7 @@ class RefineApp:
                 self._hide_recording_overlay()
                 self._show_floating_text(transcript, mode="transcript_pending")
                 self._refine_quick_output_mode = "popup"
-            self.status_var.set(f"{self._t('stt_completed')} — refining...")
+            self.status_var.set(self._t("refining"))
             self._run_refine_from_hotkey()
         elif self.auto_paste_var.get() and not is_linux:
             self._paste_text_to_active_window(transcript)
@@ -3824,6 +3998,7 @@ class RefineApp:
         def worker() -> None:
             try:
                 package = updater.download(asset, DATA_DIR / "updates", progress)
+                self.root.after(0, self._show_update_banner, self._t("update_installing").format(version=tag))
                 staged = updater.prepare(package, kind, APP_DIR)
                 self.root.after(0, self._finish_update, staged, kind)
             except Exception as exc:
@@ -3839,10 +4014,14 @@ class RefineApp:
         self._show_update_banner(message)
         self._notify(message, seconds=8)
 
-    def _finish_update(self, staged: Path, kind: str) -> None:
-        if self._floating_button_state() != "idle":
-            # Let the current dictation finish first.
-            self.root.after(500, self._finish_update, staged, kind)
+    def _finish_update(self, staged: Path, kind: str, give_up_at: float | None = None) -> None:
+        state = self._floating_button_state()
+        if give_up_at is None or state == "recording":
+            give_up_at = time.monotonic() + UPDATE_BUSY_WAIT_SEC
+        if state != "idle" and time.monotonic() < give_up_at:
+            # Let the current dictation finish first, but never wait forever: its text is in the history.
+            self._show_update_banner(self._t("update_waiting").format(version=self._available_update_tag()))
+            self.root.after(500, self._finish_update, staged, kind, give_up_at)
             return
         try:
             updater.restart_into(staged, kind, APP_DIR)
@@ -3868,9 +4047,9 @@ class RefineApp:
             if ok:
                 self.status_var.set(success_message)
                 return
-            messagebox.showerror("Open Settings Error", self._t("settings_open_failed"))
+            messagebox.showerror(self._t("error_title"), self._t("settings_open_failed"))
         except Exception as exc:
-            messagebox.showerror("Open Settings Error", str(exc))
+            messagebox.showerror(self._t("error_title"), str(exc))
 
     def _load_display_preferences(self) -> None:
         """Read language and theme before the window is built, so it opens with both."""
@@ -4065,9 +4244,9 @@ class RefineApp:
         try:
             CONFIG_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
             if not silent:
-                self.status_var.set(f"Settings saved: {CONFIG_PATH}")
+                self.status_var.set(self._t("settings_saved"))
         except Exception as exc:
-            messagebox.showerror("Save Error", str(exc))
+            messagebox.showerror(self._t("error_title"), str(exc))
 
     def _animate_save_button(self, btn, original_text_key: str) -> None:
         if btn is None:
@@ -4117,17 +4296,17 @@ class RefineApp:
                 input_text = ""
 
         if self._provider_requires_api_key(provider) and not api_key:
-            self._abort_refine(pipeline_token, "Missing API Key", "Please enter your API key.")
+            self._abort_refine(pipeline_token, self._t("need_api_key"))
             return
         if not model:
-            self._abort_refine(pipeline_token, "Missing Model", "Please select or enter a model.")
+            self._abort_refine(pipeline_token, self._t("need_model"))
             return
         if not input_text:
             self._hide_recording_overlay()
-            messagebox.showwarning("Missing Input", "No text found. Use STT hotkey or copy text to clipboard.")
+            messagebox.showwarning(self._t("run_refine"), self._t("need_text"))
             return
         if not api_base:
-            self._abort_refine(pipeline_token, "Missing API Base", "Please enter API base URL.")
+            self._abort_refine(pipeline_token, self._t("need_api_base"))
             return
 
         self._append_history(input_text)
@@ -4144,14 +4323,14 @@ class RefineApp:
         thread.start()
         self.root.after_idle(lambda: self._save_config(silent=True))
 
-    def _abort_refine(self, pipeline_token, title: str, message: str) -> None:
+    def _abort_refine(self, pipeline_token, message: str) -> None:
         """Report a setup problem without losing text that was just dictated."""
         if self._refine_quick_output_mode and self.latest_transcript:
             self._set_error(pipeline_token, message)
-            self.status_var.set(f"{title}: {message}")
+            self.status_var.set(message)
             return
         self._hide_recording_overlay()
-        messagebox.showwarning(title, message)
+        messagebox.showwarning(self._t("run_refine"), message)
 
     def _refine_worker(
         self,
@@ -4182,14 +4361,17 @@ class RefineApp:
                 headers["HTTP-Referer"] = "https://localhost/vovoci"
                 headers["X-Title"] = "VOVOCI"
 
+            limit = refine_time_limit(level, len(input_text), not self._provider_requires_api_key(provider))
+            deadline = time.monotonic() + limit
+
             def post(extra: dict) -> str:
                 payload = build_refine_payload(model, system_prompt, input_text, extra)
                 if (provider, model) in self._fixed_temperature_models:
                     payload.pop("temperature")
                 body = json.dumps(payload).encode("utf-8")
                 req = request.Request(endpoint, data=body, headers=headers, method="POST")
-                with request.urlopen(req, timeout=60) as resp:
-                    return resp.read().decode("utf-8")
+                with request.urlopen(req, timeout=max(1.0, deadline - time.monotonic())) as resp:
+                    return read_response(resp, deadline).decode("utf-8")
 
             attempts = build_reasoning_attempts(provider, level)
             choice_key = (provider, model, level)
@@ -4228,13 +4410,15 @@ class RefineApp:
                     return
             if not text:
                 raise RuntimeError(f"No text returned from model. Raw response: {raw[:1000]}")
-            self.root.after(0, self._set_output, pipeline_token, text, "Refine completed.")
+            self.root.after(0, self._set_output, pipeline_token, text, "refine_done")
         except error.HTTPError as exc:
             try:
                 detail = exc.read().decode("utf-8", errors="ignore")
             except Exception:
                 detail = str(exc)
             self.root.after(0, self._set_error, pipeline_token, f"HTTP {exc.code}: {detail}")
+        except TimeoutError:
+            self.root.after(0, self._set_error, pipeline_token, "refine_timeout")
         except Exception as exc:
             self.root.after(0, self._set_error, pipeline_token, str(exc))
 
@@ -4251,7 +4435,7 @@ class RefineApp:
         is_linux = sys.platform.startswith("linux")
         self._is_refining = False
         self.latest_refined_text = text
-        self.status_var.set(status)
+        self.status_var.set(self._t(status))
         if self.refine_btn is not None:
             self.refine_btn.config(state="normal")
         self._hide_recording_overlay()
@@ -4281,6 +4465,7 @@ class RefineApp:
     def _set_error(self, pipeline_token, message: str) -> None:
         if pipeline_token is not None and pipeline_token != self._pipeline_token:
             return
+        message = self._t(message)  # Workers send a text key; other messages stay as they are.
         is_linux = sys.platform.startswith("linux")
         mode = self._refine_quick_output_mode
         self._is_refining = False
@@ -4301,31 +4486,11 @@ class RefineApp:
         provider = self.provider_var.get().strip()
         if "404" in message:
             model = self.model_var.get().strip()
-            user_msg = (
-                f"Model not found (HTTP 404).\n\n"
-                f"The model \"{model}\" may have been renamed or removed by the provider.\n\n"
-                f"Please select a different model from the Model dropdown."
-            )
-            if provider == "NVIDIA NIM":
-                user_msg += (
-                    "\n\nRecommendation: Run System Check or click Open Console "
-                    "to browse available NVIDIA NIM models."
-                )
+            user_msg = self._t("error_404").format(model=model)
         elif "401" in message or "403" in message:
-            user_msg = (
-                f"Authentication failed (HTTP {message.split(':')[0].split()[-1]}).\n\n"
-                f"Please check your API Key for {provider}."
-            )
-            if provider == "OpenRouter":
-                user_msg += (
-                    "\n\nOpenRouter checks:\n"
-                    "1) Key must start with `sk-or-v1-`.\n"
-                    "2) API Base should be `https://openrouter.ai/api/v1`.\n"
-                    "3) If key was regenerated in OpenRouter dashboard, update it in Settings.\n"
-                    "4) Detailed provider response:\n"
-                    f"{message[:600]}"
-                )
-        messagebox.showerror("Refine Error", user_msg)
+            code = "401" if "401" in message else "403"
+            user_msg = f"{self._t('error_auth').format(provider=provider, code=code)}\n\n{message[:600]}"
+        messagebox.showerror(self._t("error_title"), user_msg)
 
     def _show_floating_text(self, text: str, mode: str = "single") -> None:
         if self._floating_text_window is not None and self._floating_text_window.winfo_exists():
@@ -4359,7 +4524,7 @@ class RefineApp:
             right = ttk.Frame(split, style="Surface.TFrame")
             right.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
 
-            ttk.Label(left, text="Original Text", style="Section.TLabel").pack(anchor="w", pady=(0, 4))
+            ttk.Label(left, text=self._t("input_text"), style="Section.TLabel").pack(anchor="w", pady=(0, 4))
             transcript_txt = tk.Text(
                 left,
                 wrap="word",
@@ -4373,7 +4538,7 @@ class RefineApp:
             )
             transcript_txt.pack(fill="both", expand=True)
 
-            ttk.Label(right, text="Refine Text", style="Section.TLabel").pack(anchor="w", pady=(0, 4))
+            ttk.Label(right, text=self._t("refined_text"), style="Section.TLabel").pack(anchor="w", pady=(0, 4))
             refined_txt = tk.Text(
                 right,
                 wrap="word",
@@ -4389,10 +4554,9 @@ class RefineApp:
 
             action = ttk.Frame(frame, style="Surface.TFrame")
             action.pack(fill="x")
-            apply_label = "Apply & Copy" if not sys.platform.startswith("linux") else "套用並複製"
             ttk.Button(
                 action,
-                text=apply_label,
+                text=self._t("apply_copy"),
                 command=lambda: self._apply_floating_text(transcript_txt, refined_txt, win),
                 style="Hero.TButton",
             ).pack(side="left")
@@ -4415,12 +4579,12 @@ class RefineApp:
             transcript_txt.delete("1.0", "end")
             transcript_txt.insert("1.0", text)
             refined_txt.delete("1.0", "end")
-            self._floating_status_var.set("正在组合语意")
+            self._floating_status_var.set(self._t("refining"))
             self._floating_pending_refine = True
         elif mode == "refined":
             refined_txt.delete("1.0", "end")
             refined_txt.insert("1.0", text)
-            self._floating_status_var.set("组合完成")
+            self._floating_status_var.set(self._t("refine_done"))
             self._floating_pending_refine = False
         else:
             refined_txt.delete("1.0", "end")
@@ -4454,7 +4618,7 @@ class RefineApp:
         self._floating_pending_refine = False
         if sys.platform.startswith("linux"):
             # On Wayland/Ubuntu, avoid synthetic paste to bypass Remote Desktop permission prompts.
-            self.status_var.set("文字已複製到剪貼簿，請到目標視窗按 Ctrl+V 貼上。")
+            self.status_var.set(self._t("copied_paste_manually"))
             try:
                 win.destroy()
             except Exception:
@@ -4479,7 +4643,7 @@ class RefineApp:
                 self._show_floating_text(text)
                 return
             if not has_caret and preferred == 0:
-                self.status_var.set("No text caret detected. Showing editable output window.")
+                self.status_var.set(self._t("no_caret"))
                 self._show_floating_text(text)
                 return
         try:
@@ -4490,7 +4654,7 @@ class RefineApp:
                 return
             self.status_var.set(self._t("paste_done"))
         except Exception as exc:
-            self.status_var.set(f"Auto paste failed: {str(exc)[:120]}")
+            self.status_var.set(self._t("paste_failed").format(error=str(exc)[:120]))
             self._show_floating_text(text)
         finally:
             self._preferred_paste_hwnd = 0
