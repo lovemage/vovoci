@@ -10,7 +10,7 @@
 
 ![VOVOCI](./site/hero-zh.webp)
 
-[![Version](https://img.shields.io/badge/version-0.1.12-blue)](https://github.com/lovemage/vovoci/releases)
+[![Version](https://img.shields.io/badge/version-0.1.13-blue)](https://github.com/lovemage/vovoci/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green)](./LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4C8BF5)](https://github.com/lovemage/vovoci)
 [![Downloads](https://img.shields.io/github/downloads/lovemage/vovoci/total)](https://github.com/lovemage/vovoci/releases)
@@ -19,7 +19,7 @@ Languages: [English](README.md) | [繁體中文](README.zh-TW.md) | [简体中�
 
 </div>
 
-## v0.1.12 新功能
+## v0.1.13 新功能
 
 **你负责说，它负责整理。**
 
@@ -31,7 +31,7 @@ Languages: [English](README.md) | [繁體中文](README.zh-TW.md) | [简体中�
 - **点一下就更新** — 有新版本时，窗口上方会出现提示。在 Windows 上点一下，就会自动下载、校验并重新打开；macOS 与 Linux 会打开下载页。
 - **窗口更小，还有深色模式** — 窗口占用的屏幕空间少了六成，深色模式一键切换。
 
-v0.1.12 修复：说了一大段话，却等很久、只出现一两个字的问题。
+v0.1.13 修复：更新到 100% 后卡住、没有重新打开的问题。模型一直没有回应时，也会直接给你原本说的话，不再一直等。
 
 ![VOVOCI](./site/parrot-states-zh.webp)
 
@@ -66,9 +66,9 @@ graph LR
 
 | 平台 | 文件 | Release | 使用方式 |
 |:---|:---|:---|:---|
-| Windows | `VOVOCI-portable-0.1.12.zip` 或 `VOVOCI-Setup-0.1.12.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 解压 ZIP 并运行首次启动程序，或直接运行安装程序。 |
-| macOS | `VOVOCI-macOS-0.1.12-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 将 `VOVOCI.app` 拖到 `Applications`；如果 Gatekeeper 拦截，请右键选择“打开”。 |
-| Linux x86_64 | `VOVOCI-Linux-0.1.12-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 解压后运行 `VOVOCI/VOVOCI`；桌面环境可能仍需安装输入辅助工具。 |
+| Windows | `VOVOCI-portable-0.1.13.zip` 或 `VOVOCI-Setup-0.1.13.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 解压 ZIP 并运行首次启动程序，或直接运行安装程序。 |
+| macOS | `VOVOCI-macOS-0.1.13-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 将 `VOVOCI.app` 拖到 `Applications`；如果 Gatekeeper 拦截，请右键选择“打开”。 |
+| Linux x86_64 | `VOVOCI-Linux-0.1.13-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 解压后运行 `VOVOCI/VOVOCI`；桌面环境可能仍需安装输入辅助工具。 |
 
 ### 维护者发布流程
 
@@ -76,13 +76,13 @@ graph LR
 
 1. 将 source 变更 commit 并 push 到 `lovemage/vovoci`，必须包含 `site/` 与所有语言 README。
 2. 推送到 `main` 且变更 `site/` 时，`site-deploy` workflow 会把 `site/` 部署到 Cloudflare Worker `vovoci`（静态资源，配置在 `wrangler.jsonc`），也就是 `https://vovoci.com`。需要在 repo secrets 设置 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`；手动部署可在项目根目录运行 `npx wrangler@4 deploy`。
-3. 推送对应版本 tag（例如 `v0.1.12`），或手动运行 `release` workflow 并填写 `release_version=0.1.12`。
+3. 推送对应版本 tag（例如 `v0.1.13`），或手动运行 `release` workflow 并填写 `release_version=0.1.13`。
 4. Workflow 会检查 `APP_VERSION`、运行测试、构建三个平台，并发布到 `lovemage/vovoci` Releases。
 5. 确认 Release 包含 Windows 安装程序与便携 ZIP、macOS DMG、Linux x86_64 压缩包，再确认 `https://vovoci.com` 已显示最新网站。
 
 ### 便携版（推荐）
 
-1. 从 [Releases](https://github.com/lovemage/vovoci/releases/latest) 下载 `VOVOCI-portable-0.1.12.zip`
+1. 从 [Releases](https://github.com/lovemage/vovoci/releases/latest) 下载 `VOVOCI-portable-0.1.13.zip`
 2. 解压并运行 `Run-VOVOCI-First-Time.cmd`
 3. 启动 `VOVOCI.exe`
 

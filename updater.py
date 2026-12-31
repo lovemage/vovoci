@@ -16,7 +16,9 @@ RELEASE_URL_PREFIX = "https://github.com/lovemage/vovoci/releases/download/"
 _PORTABLE_SCRIPT = r"""
 param([int]$AppPid, [string]$AppDir, [string]$Staged)
 $ErrorActionPreference = 'Stop'
-try { Wait-Process -Id $AppPid -Timeout 60 } catch {}
+try { Wait-Process -Id $AppPid -Timeout 20 -ErrorAction Stop } catch {}
+# Close a copy that did not end by itself; its settings are already saved.
+Get-Process -Id $AppPid -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq 'VOVOCI' } | Stop-Process -Force -ErrorAction SilentlyContinue
 $backup = Join-Path (Split-Path $Staged) 'previous'
 $moved = @()
 if (Test-Path -LiteralPath $backup) { Remove-Item -LiteralPath $backup -Recurse -Force }
@@ -50,7 +52,9 @@ Remove-Item -LiteralPath $backup, $Staged -Recurse -Force -ErrorAction SilentlyC
 
 _INSTALLER_SCRIPT = r"""
 param([int]$AppPid, [string]$AppDir, [string]$Staged)
-try { Wait-Process -Id $AppPid -Timeout 60 } catch {}
+try { Wait-Process -Id $AppPid -Timeout 20 -ErrorAction Stop } catch {}
+# Close a copy that did not end by itself; its settings are already saved.
+Get-Process -Id $AppPid -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq 'VOVOCI' } | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Process -FilePath $Staged -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$AppDir`"" -Wait
 Start-Process -FilePath (Join-Path $AppDir 'VOVOCI.exe') -WorkingDirectory $AppDir
 Remove-Item -LiteralPath $Staged -Force -ErrorAction SilentlyContinue
