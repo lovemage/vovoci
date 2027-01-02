@@ -1,6 +1,6 @@
 ﻿#define MyAppName "VOVOCI"
 #ifndef MyAppVersion
-  #define MyAppVersion "0.1.13"
+  #define MyAppVersion "0.1.14"
 #endif
 #define MyAppPublisher "VOVOCI"
 #define MyAppExeName "VOVOCI.exe"

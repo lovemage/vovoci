@@ -10,7 +10,7 @@
 
 ![VOVOCI](./site/hero-en.webp)
 
-[![Version](https://img.shields.io/badge/version-0.1.13-blue)](https://github.com/lovemage/vovoci/releases)
+[![Version](https://img.shields.io/badge/version-0.1.14-blue)](https://github.com/lovemage/vovoci/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green)](./LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4C8BF5)](https://github.com/lovemage/vovoci)
 [![Downloads](https://img.shields.io/github/downloads/lovemage/vovoci/total)](https://github.com/lovemage/vovoci/releases)
@@ -19,7 +19,7 @@ Languages: [English](README.md) | [繁體中文](README.zh-TW.md) | [简体中�
 
 </div>
 
-## v0.1.13 の新機能
+## v0.1.14 の新機能
 
 **話すのはあなた。整えるのは VOVOCI。**
 
@@ -31,7 +31,7 @@ Languages: [English](README.md) | [繁體中文](README.zh-TW.md) | [简体中�
 - **ワンクリックで更新** — 新しいバージョンはバナーでお知らせ。Windows ではクリックするとダウンロード、検証、再起動まで自動で行います。macOS と Linux ではダウンロードページを開きます。
 - **小さなウィンドウとダークモード** — ウィンドウの占有面積を60%削減。ダークモードもワンクリックです。
 
-v0.1.13 の修正：更新が 100% で止まり、再起動しない問題を解決しました。モデルが応答しないときは、待ち続けずに元の言葉をそのまま入力します。
+v0.1.14 の更新：音声認識に必要なメモリが大幅に減りました。Intel のテスト用パソコンでは medium モデルが約 5 GB から 0.9 GB になり、10 分間使わないと自動で解放します。AI 補正をオフにして、音声認識だけで使うこともできます。
 
 ![VOVOCI](./site/parrot-states-en.webp)
 
@@ -66,9 +66,9 @@ graph LR
 
 | プラットフォーム | パッケージ | Release | 使い方 |
 |:---|:---|:---|:---|
-| Windows | `VOVOCI-portable-0.1.13.zip` または `VOVOCI-Setup-0.1.13.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | ZIP を展開して初回起動ツールを実行するか、インストーラーを起動します。 |
-| macOS | `VOVOCI-macOS-0.1.13-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | `VOVOCI.app` を `Applications` に移動し、Gatekeeper の警告時は右クリックして「開く」を選びます。 |
-| Linux x86_64 | `VOVOCI-Linux-0.1.13-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 展開して `VOVOCI/VOVOCI` を実行します。デスクトップ環境によっては入力補助ツールが必要です。 |
+| Windows | `VOVOCI-portable-0.1.14.zip` または `VOVOCI-Setup-0.1.14.exe` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | ZIP を展開して初回起動ツールを実行するか、インストーラーを起動します。 |
+| macOS | `VOVOCI-macOS-0.1.14-unsigned.dmg` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | `VOVOCI.app` を `Applications` に移動し、Gatekeeper の警告時は右クリックして「開く」を選びます。 |
+| Linux x86_64 | `VOVOCI-Linux-0.1.14-x86_64.tar.gz` | [vovoci/releases/latest](https://github.com/lovemage/vovoci/releases/latest) | 展開して `VOVOCI/VOVOCI` を実行します。デスクトップ環境によっては入力補助ツールが必要です。 |
 
 ### メンテナー向けリリース手順
 
@@ -76,13 +76,13 @@ graph LR
 
 1. source の変更を `lovemage/vovoci` に commit して push します。`site/` と全言語の README を必ず含めます。
 2. `site/` を変更して `main` に push すると、`site-deploy` workflow が `site/` を Cloudflare Worker `vovoci`（静的アセット、設定は `wrangler.jsonc`）にデプロイし、`https://vovoci.com` に反映されます。repo secrets に `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` が必要です。手動でデプロイする場合はリポジトリのルートで `npx wrangler@4 deploy` を実行します。
-3. 対応する version tag（例: `v0.1.13`）を push するか、`release` workflow を `release_version=0.1.13` で手動実行します。
+3. 対応する version tag（例: `v0.1.14`）を push するか、`release` workflow を `release_version=0.1.14` で手動実行します。
 4. Workflow は `APP_VERSION` の確認、テスト、3プラットフォームのビルドを行い、`lovemage/vovoci` Releases に公開します。
 5. Windows installer/portable ZIP、macOS DMG、Linux x86_64 archive が Release にあることと、`https://vovoci.com` が最新サイトを表示することを確認します。
 
 ### ポータブル版（推奨）
 
-1. [Releases](https://github.com/lovemage/vovoci/releases/latest) から `VOVOCI-portable-0.1.13.zip` をダウンロード
+1. [Releases](https://github.com/lovemage/vovoci/releases/latest) から `VOVOCI-portable-0.1.14.zip` をダウンロード
 2. 解凍して `Run-VOVOCI-First-Time.cmd` を実行
 3. `VOVOCI.exe` を起動
 
