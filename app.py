@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 import atexit
+import gc
 import hashlib
 import io
 import tempfile
@@ -19,6 +20,12 @@ from typing import Optional
 import tkinter as tk
 from tkinter import messagebox, ttk
 from urllib import error, request
+
+# Both must be set before numpy and faster-whisper load; a value the user already set wins.
+# Intel MKL reserves a fixed 12-17 MB buffer for every weight matrix, 4 GB for the medium model.
+os.environ.setdefault("CT2_USE_MKL", "0")
+# Every OpenBLAS thread reserves about 30 MB, and only the small audio preprocessing step uses it.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 try:
     import numpy as np  # type: ignore
@@ -98,9 +105,10 @@ GITHUB_ICON_PATH = RESOURCE_DIR / "github.png"
 UPDATE_CHECK_INTERVAL_MS = 3 * 60 * 60 * 1000
 HEALTH_CHECK_INTERVAL_MS = 3 * 60 * 60 * 1000
 HEALTH_RETRY_INTERVAL_MS = 60 * 1000
+STT_IDLE_UNLOAD_SEC = 10 * 60
 ALERT_ORDER = ("parts", "model", "microphone", "permission", "api_key", "update")
 OVERLAY_POSITION_OPTIONS = ["Left Bottom", "Center Bottom", "Right Bottom"]
-APP_VERSION = "0.1.13"
+APP_VERSION = "0.1.14"
 GITHUB_SOURCE_REPO = "lovemage/vovoci"
 GITHUB_RELEASE_REPO = "lovemage/vovoci"
 GITHUB_API = f"https://api.github.com/repos/{GITHUB_RELEASE_REPO}"
@@ -156,6 +164,12 @@ def fix_known_terms(text: str) -> str:
         pattern = "|".join(re.escape(spelling).replace(r"\ ", " ?") for spelling in spellings)
         text = re.sub(rf"(?<![A-Za-z0-9./_-])(?:{pattern})(?![A-Za-z0-9/_-]|\.[A-Za-z0-9])", name, text, flags=re.IGNORECASE)
     return text
+
+
+def whisper_cpu_threads(cpu_count: Optional[int]) -> int:
+    """Threads for speech recognition; 0 keeps the library default on computers with few cores."""
+    threads = min(8, (cpu_count or 0) // 2)
+    return threads if threads > 4 else 0
 
 
 def whisper_token_limit(duration_s: float) -> int:
@@ -616,6 +630,9 @@ UI_STRINGS = {
         "term_scanner": "Term Scanner",
         "enable_local_stt": "Enable Local STT",
         "auto_refine": "Auto Refine After STT",
+        "output_mode": "Output",
+        "output_mode_raw": "Speech only",
+        "output_mode_ai": "Speech + AI cleanup",
         "reasoning_level": "Thinking strength",
         "reasoning_help": "Low suits most dictation. High corrects more misheard words but takes longer; Off is fastest.",
         "reasoning_off": "Off",
@@ -797,6 +814,9 @@ UI_STRINGS = {
         "term_scanner": "詞彙掃描",
         "enable_local_stt": "啟用本機 STT",
         "auto_refine": "語音辨識後自動 AI 修正",
+        "output_mode": "輸出方式",
+        "output_mode_raw": "只用語音辨識",
+        "output_mode_ai": "語音辨識＋AI 整理",
         "reasoning_level": "模型思考強度",
         "reasoning_help": "一般使用選「低」就好。「高」能改正更多聽錯的字，但等待較久；「關閉」最快。",
         "reasoning_off": "關閉（最快）",
@@ -978,6 +998,9 @@ UI_STRINGS = {
         "term_scanner": "用語スキャナー",
         "enable_local_stt": "ローカル STT を有効化",
         "auto_refine": "音声認識後に自動で AI 補正",
+        "output_mode": "出力方法",
+        "output_mode_raw": "音声認識のみ",
+        "output_mode_ai": "音声認識＋AI 補正",
         "reasoning_level": "思考の強さ",
         "reasoning_help": "普段は「低」で十分です。「高」は聞き間違いをより多く直せますが時間がかかり、「オフ」が最速です。",
         "reasoning_off": "オフ",
@@ -1159,6 +1182,9 @@ UI_STRINGS = {
         "term_scanner": "용어 스캐너",
         "enable_local_stt": "로컬 STT 사용",
         "auto_refine": "음성 인식 후 자동 AI 교정",
+        "output_mode": "출력 방식",
+        "output_mode_raw": "음성 인식만",
+        "output_mode_ai": "음성 인식 + AI 교정",
         "reasoning_level": "사고 강도",
         "reasoning_help": "평소에는 「낮음」이면 충분합니다. 「높음」은 잘못 들은 단어를 더 많이 고치지만 오래 걸리고, 「끄기」가 가장 빠릅니다.",
         "reasoning_off": "끄기",
@@ -1414,6 +1440,7 @@ class RefineApp:
 
         self._whisper_model = None
         self._whisper_model_name = None
+        self._whisper_last_used = 0.0
         self._whisper_model_lock = threading.Lock()
         self._is_transcribing = False
         self._overlay_window = None
@@ -1558,8 +1585,9 @@ class RefineApp:
         style.configure("Card.TLabelframe.Label", background=self.colors["card"], foreground=self.colors["ink"], font=(f, 11, "bold"))
         style.configure("Header.TLabel", background=self.colors["bg"], foreground=self.colors["ink"], font=(f, 26, "bold"))
         style.configure("TLabel", background=self.colors["surface"])
-        style.configure("TCheckbutton", background=self.colors["surface"])
-        style.map("TCheckbutton", background=[("active", self.colors["surface"])])
+        for toggle in ("TCheckbutton", "TRadiobutton"):
+            style.configure(toggle, background=self.colors["surface"])
+            style.map(toggle, background=[("active", self.colors["surface"])])
         style.configure("Subhead.TLabel", background=self.colors["surface"], foreground=self.colors["muted"], font=(f, 10))
         style.configure("Section.TLabel", background=self.colors["card"], foreground=self.colors["ink"], font=(f, 10, "bold"))
         style.configure("Status.TLabel", background=self.colors["bg"], foreground=self.colors["muted"], font=(f, 10))
@@ -1601,8 +1629,9 @@ class RefineApp:
             selectbackground=[("readonly", c["field"])], selectforeground=[("readonly", c["ink"])],
             background=[("active", c["button_active"])],
         )
-        style.configure("TCheckbutton", indicatorbackground=c["field"], indicatorforeground=c["ink"])
-        style.map("TCheckbutton", indicatorbackground=[("active", c["field"])], foreground=[("active", c["ink"])])
+        for toggle in ("TCheckbutton", "TRadiobutton"):
+            style.configure(toggle, indicatorbackground=c["field"], indicatorforeground=c["ink"])
+            style.map(toggle, indicatorbackground=[("active", c["field"])], foreground=[("active", c["ink"])])
         style.configure("TScrollbar", background=c["button"], troughcolor=c["surface"], arrowcolor=c["ink"], **edges)
         style.map("TScrollbar", background=[("active", c["button_active"])])
         for name in ("App.TNotebook", "Sub.TNotebook", "Sub.TNotebook.Tab", "App.Treeview.Heading", "App.Treeview"):
@@ -1845,6 +1874,14 @@ class RefineApp:
         self._set_api_base_edit_mode(False)
         self._set_model_edit_mode(False)
 
+        mode_row = ttk.Frame(self._workspace_tab, padding=(8, 6), style="Surface.TFrame")
+        mode_row.pack(fill="x", pady=(6, 0))
+        ttk.Label(mode_row, text=self._t("output_mode")).pack(side="left", padx=(0, 10))
+        for label, use_ai in (("output_mode_raw", False), ("output_mode_ai", True)):
+            ttk.Radiobutton(
+                mode_row, text=self._t(label), variable=self.auto_refine_after_stt_var, value=use_ai, command=self._on_output_mode_change
+            ).pack(side="left", padx=(0, 14))
+
         history_frame = ttk.Frame(self._workspace_tab, padding=8, style="Surface.TFrame")
         history_frame.pack(fill="both", expand=True, pady=(6, 0))
         self._workspace_history_frame = history_frame
@@ -2000,7 +2037,7 @@ class RefineApp:
         ttk.Checkbutton(tab_general, text=self._t("show_overlay"), variable=self.show_recording_overlay_var).grid(row=1, column=2, sticky="w", pady=3, padx=(12, 0))
         ttk.Label(tab_general, text=self._t("overlay_position")).grid(row=2, column=0, sticky="w", pady=3)
         ttk.Combobox(tab_general, textvariable=self.overlay_position_var, values=OVERLAY_POSITION_OPTIONS, state="readonly", width=14, style="App.TCombobox").grid(row=2, column=1, sticky="w", pady=3)
-        ttk.Checkbutton(tab_general, text=self._t("auto_refine"), variable=self.auto_refine_after_stt_var).grid(row=3, column=0, sticky="w", pady=3)
+        ttk.Checkbutton(tab_general, text=self._t("auto_refine"), variable=self.auto_refine_after_stt_var, command=self._on_output_mode_change).grid(row=3, column=0, sticky="w", pady=3)
         ttk.Checkbutton(tab_general, text=self._t("append_buffer"), variable=self.append_input_var).grid(row=3, column=1, sticky="w", pady=3)
         ttk.Label(tab_general, text=self._t("reasoning_level")).grid(row=4, column=0, sticky="w", pady=3)
         self._reasoning_combo = ttk.Combobox(
@@ -3181,6 +3218,9 @@ class RefineApp:
             self._recording_stream.start()
             self._is_recording = True
             self._current_input_level = 0.0
+            if self._whisper_model is None and self._is_model_cached(self.stt_model_var.get().strip()):
+                # Load while the person speaks, so a released model costs little waiting.
+                self._preload_stt_model(silent=True)
             if self.show_recording_overlay_var.get():
                 self._overlay_mode = "recording"
                 self._show_recording_overlay()
@@ -3305,15 +3345,27 @@ class RefineApp:
         MODEL_CACHE_DIR.mkdir(parents=True, exist_ok=True)
         # Preloading and the first dictation can overlap; load the model only once.
         with self._whisper_model_lock:
+            self._whisper_last_used = time.monotonic()
             if self._whisper_model is not None and self._whisper_model_name == model_name:
                 return self._whisper_model
+            # Free the previous model first, so two models are never in memory together.
+            self._whisper_model = None
+            self._whisper_model_name = None
+            gc.collect()
+            options = {
+                "device": "cpu",
+                "cpu_threads": whisper_cpu_threads(os.cpu_count()),
+                "download_root": str(MODEL_CACHE_DIR),
+            }
             self._stt_error = None
             self._stt_loading = (model_name, self._is_model_cached(model_name))
             try:
                 try:
-                    model = WhisperModel(model_name, device="cpu", compute_type="int8", download_root=str(MODEL_CACHE_DIR))
-                except Exception:
-                    model = WhisperModel(model_name, device="cpu", compute_type="float32", download_root=str(MODEL_CACHE_DIR))
+                    model = WhisperModel(model_name, compute_type="int8", **options)
+                except ValueError:
+                    # This processor cannot run int8. float32 needs four times the memory, so no other error leads here.
+                    logging.getLogger("vovoci").exception("int8 is not supported, using float32")
+                    model = WhisperModel(model_name, compute_type="float32", **options)
             except Exception as exc:
                 self._stt_error = (model_name, str(exc)[:80])
                 raise
@@ -3321,7 +3373,23 @@ class RefineApp:
                 self._stt_loading = None
             self._whisper_model = model
             self._whisper_model_name = model_name
+            self._whisper_last_used = time.monotonic()
             return model
+
+    def _release_idle_whisper_model(self) -> None:
+        """Give the memory back when nobody has dictated for a while; the next recording loads the model again."""
+        if self._whisper_model is None or self._is_recording or self._is_transcribing or self._is_preloading_stt:
+            return
+        if time.monotonic() - self._whisper_last_used < STT_IDLE_UNLOAD_SEC:
+            return
+        if not self._whisper_model_lock.acquire(blocking=False):
+            return
+        try:
+            self._whisper_model = None
+            self._whisper_model_name = None
+        finally:
+            self._whisper_model_lock.release()
+        gc.collect()
 
     def _is_model_cached(self, model_name: str) -> bool:
         if self._whisper_model is not None and self._whisper_model_name == model_name:
@@ -3369,6 +3437,7 @@ class RefineApp:
         if self._is_quitting:
             return
         try:
+            self._release_idle_whisper_model()
             state, text = self._stt_state()
             symbol = {"ready": "✓", "downloaded": "✓", "failed": "✕", "missing": "!"}.get(state, "↓")
             self._stt_state_var.set(f"{symbol} {self._t('speech_model')} {text}")
@@ -3405,6 +3474,12 @@ class RefineApp:
                     self._stt_preload_btn.configure(text=self._t("preload_model"), state="normal")
         except Exception:
             pass
+
+    def _on_output_mode_change(self) -> None:
+        self._save_config(silent=True)
+        mode = "output_mode_ai" if self.auto_refine_after_stt_var.get() else "output_mode_raw"
+        self.status_var.set(f"{self._t('output_mode')}: {self._t(mode)}")
+        self._check_api_key_alert()
 
     def _on_stt_model_change(self, _event=None) -> None:
         self._save_config(silent=True)
@@ -3497,6 +3572,7 @@ class RefineApp:
                 self.root.after(0, self._hide_recording_overlay)
                 self.root.after(0, lambda m=err_msg: self._notify(m, seconds=8))
         finally:
+            self._whisper_last_used = time.monotonic()
             if pipeline_token == self._pipeline_token:
                 self._is_transcribing = False
             if wav_path:
@@ -3532,7 +3608,11 @@ class RefineApp:
                 self._refine_quick_output_mode = "popup"
             self.status_var.set(self._t("refining"))
             self._run_refine_from_hotkey()
-        elif self.auto_paste_var.get() and not is_linux:
+            return
+        # Refinement records its own history entry.
+        self._append_history(transcript)
+        self._save_config(silent=True)
+        if self.auto_paste_var.get() and not is_linux:
             self._paste_text_to_active_window(transcript)
             self._hide_recording_overlay()
         else:
@@ -3965,7 +4045,8 @@ class RefineApp:
 
     def _check_api_key_alert(self) -> None:
         provider = self.provider_var.get().strip() or DEFAULT_PROVIDER
-        missing = self._provider_requires_api_key(provider) and not self._sanitize_api_key(self.api_key_var.get())
+        uses_ai = self.auto_refine_after_stt_var.get() or self.voice_lang_command_enabled_var.get()
+        missing = uses_ai and self._provider_requires_api_key(provider) and not self._sanitize_api_key(self.api_key_var.get())
         self._set_alert(
             "api_key", self._t("alert_api_key").format(provider=provider) if missing else "", self._open_api_key_field
         )
